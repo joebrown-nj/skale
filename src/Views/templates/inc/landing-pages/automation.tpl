@@ -41,7 +41,7 @@
         <div class="row align-items-center g-5">
             <div class="col-lg-5" data-aos="fade-up">
                 <span class="text-uppercase fw-bold automation-accent small">Why Businesses Work With Skale</span>
-                <h2 class="display-6 fw-bold mt-2 text-white">Manual Work Is Expensive, Even When It Looks Small</h2>
+                <h2 class="display-6 fw-bold mt-2 text-dark">Manual Work Is Expensive, Even When It Looks Small</h2>
                 <p class="fs-5 text-secondary">A few minutes wasted here and there can turn into hours of lost productivity every week. Skale helps you identify the repetitive tasks, broken handoffs, and disconnected systems that quietly slow your business down.</p>
             </div>
 
