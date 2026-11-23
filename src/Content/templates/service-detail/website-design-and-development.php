@@ -164,7 +164,7 @@ return array(
         'founder_title' => 'Work directly with the person responsible for the solution.',
         'founder_copy' => 'I\'m Joe Brown, founder of Skale. I stay directly involved in strategy, architecture, development, problem-solving, and implementation. There isn\'t a salesperson handing your project to an unknown development team after the contract is signed.',
         'founder_link' => '/about',
-        'founder_link_text' => 'Learn more about Joe and Skale →',
+        'founder_link_text' => 'Learn more about Joe and Skale &rarr;',
         'founder_cards' => array(
             array(
                 'title' => 'Founder-led',

@@ -57,7 +57,7 @@
                         </div>
 
                         <div class="card-footer bg-transparent border-0 px-4 pb-4">
-                            <a aria-label="blog {$blog->title}" href="{$smarty.ENV.SITE_URL}blog/{$blog->datePosted|date_format:"%Y-%m-%d"}/{$blog->url}" class="mbtn btn btn-link text-decoration-none p-0 stretched-link">Read More →</a>
+                            <a aria-label="blog {$blog->title}" href="{$smarty.ENV.SITE_URL}blog/{$blog->datePosted|date_format:"%Y-%m-%d"}/{$blog->url}" class="mbtn btn btn-link text-decoration-none p-0 stretched-link">Read More &rarr;</a>
                         </div>
                     </article>
                 </div>

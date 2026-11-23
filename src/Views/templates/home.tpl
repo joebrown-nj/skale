@@ -474,7 +474,7 @@
                             <h3>{$blog->title}</h3>
                             <p>{$blog->shortText|truncate:200:"..."}</p>
                             <a href="{$smarty.ENV.SITE_URL}blog/{$blog->datePosted|date_format:"%Y-%m-%d"}/{$blog->url}" class="mbtn problem-link stretched-link" aria-label="Read the full article: {$blog->title}">
-                                Read the article →
+                                Read the article &rarr;
                             </a>
                         </article>
                     </div>

@@ -29,8 +29,8 @@ return array(
     ),
 
     'metrics' => array(
-        array('value' => 'Weeks → Hours', 'label' => 'Enterprise customer onboarding time'),
-        array('value' => '10 → Hundreds', 'label' => 'Commercial nutrition attributes expanded'),
+        array('value' => 'Weeks &rarr; Hours', 'label' => 'Enterprise customer onboarding time'),
+        array('value' => '10 &rarr; Hundreds', 'label' => 'Commercial nutrition attributes expanded'),
         array('value' => '10Ks', 'label' => 'Records processed under critical deadlines')
     ),
 
@@ -106,7 +106,7 @@ return array(
         'header' => 'Business Impact',
         'title' => 'Automation and platform ownership turned technical improvements into operational leverage.',
         'cards' => array(
-            array('number' => 'Weeks → Hours', 'title' => 'Faster Customer Onboarding', 'description' => 'The event-driven Google Cloud platform reduced enterprise customer onboarding from weeks to hours.'),
+            array('number' => 'Weeks &rarr; Hours', 'title' => 'Faster Customer Onboarding', 'description' => 'The event-driven Google Cloud platform reduced enterprise customer onboarding from weeks to hours.'),
             array('number' => '100s', 'title' => 'Expanded Nutrition Intelligence', 'description' => 'FoodFacts grew from fewer than ten commercial nutrition attributes to hundreds, enabling richer product insights.'),
             array('number' => '10Ks', 'title' => 'High-Volume Reliability', 'description' => 'Ingestion solutions processed tens of thousands of records under critical deadlines, helping prevent production delays.'),
             array('number' => '', 'title' => 'Stronger Engineering Delivery', 'description' => 'Technical leadership, mentoring and simpler implementations helped cross-functional and distributed teams deliver enterprise software more effectively.')

@@ -66,6 +66,6 @@
 
     <div class="border-top mt-4 pt-2 text-secondary">
         <p class="mb-1">No spam, just a custom growth plan delivered to your inbox.</p>
-        <p>Prefer to talk? <a href="{$smarty.ENV.SITE_URL}{$smarty.ENV.URL_CONTACT}" class="">Book a Free Strategy Call →</a></p>
+        <p>Prefer to talk? <a href="{$smarty.ENV.SITE_URL}{$smarty.ENV.URL_CONTACT}" class="">Book a Free Strategy Call &rarr;</a></p>
     </div>
 </div>

@@ -87,7 +87,7 @@
                             </ul>
                             <a href="{$service.link}" class="mbtn service-card-link stretched-link" aria-label="{$content.aria_label_service_card_link}">
                                 <span> {$service.link_text} </span>
-                                <span aria-hidden="true"> → </span>
+                                <span aria-hidden="true"> &rarr; </span>
                             </a>
                         </div>
                     </article>
@@ -160,7 +160,7 @@
             {foreach from=$content.related_categories.categories item=category key=key}
                 <div class="col-md-4" data-aos="fade-up" data-aos-delay="{$key*75}">
                     <a href="{$category.url}" class="mbtn related-card" aria-label="Learn more about {$category.title}">
-                        <strong> {$category.title} → </strong>
+                        <strong> {$category.title} &rarr; </strong>
                         <span> {$category.copy} </span>
                     </a>
                 </div>

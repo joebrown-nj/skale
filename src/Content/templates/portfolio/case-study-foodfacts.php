@@ -30,7 +30,7 @@ return array(
 
     'metrics' => array(
         array(
-            'value' => '70K → 1M+',
+            'value' => '70K &rarr; 1M+',
             'label' => 'Products supported by the platform'
         ),
         array(

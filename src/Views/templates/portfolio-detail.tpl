@@ -248,7 +248,7 @@
                 </div>
 
                 <div class="col-2 text-center">
-                    <div class="fs-2">→</div>
+                    <div class="fs-2">&rarr;</div>
                 </div>
 
                 <div class="col-5" data-aos="fade-left">

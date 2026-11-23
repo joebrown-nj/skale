@@ -125,34 +125,34 @@
                         <li>
                             <a class="mbtn" aria-label="service list Website Design & Development" href="/solutions/website-design-and-development">
                                 <span>Website Design & Development</span>
-                                <span class="arrow">→</span>
+                                <span class="arrow">&rarr;</span>
                             </a>
                         </li>
 
                         <li>
                             <a class="mbtn" aria-label="service list WordPress Development" href="/solutions/wordpress-development">
                                 <span>WordPress Development</span>
-                                <span class="arrow">→</span>
+                                <span class="arrow">&rarr;</span>
                             </a>
                         </li>
 
                         <li>
                             <a class="mbtn" aria-label="service list Conversion Optimization" href="/solutions/conversion-optimization">
                                 <span>Conversion Optimization</span>
-                                <span class="arrow">→</span>
+                                <span class="arrow">&rarr;</span>
                             </a>
                         </li>
 
                         <li>
                             <a class="mbtn" aria-label="service list Website Rescue" href="/website-rescue">
                                 <span>Website Rescue</span>
-                                <span class="arrow">→</span>
+                                <span class="arrow">&rarr;</span>
                             </a>
                         </li>
                     </ul>
 
                     <div class="category-footer">
-                        <a class="mbtn" aria-label="service list Explore Websites & Conversion" href="/solutions/websites-and-conversion"> Explore Websites & Conversion → </a>
+                        <a class="mbtn" aria-label="service list Explore Websites & Conversion" href="/solutions/websites-and-conversion"> Explore Websites & Conversion &rarr; </a>
                     </div>
                 </article>
             </div>
@@ -173,35 +173,35 @@
                         <li>
                             <a class="mbtn" aria-label="service list Workflow Automation" href="/solutions/workflow-automation">
                                 <span>Workflow Automation</span>
-                                <span class="arrow">→</span>
+                                <span class="arrow">&rarr;</span>
                             </a>
                         </li>
 
                         <li>
                             <a class="mbtn" aria-label="service list System Integrations" href="/solutions/system-integrations">
                                 <span>System Integrations</span>
-                                <span class="arrow">→</span>
+                                <span class="arrow">&rarr;</span>
                             </a>
                         </li>
 
                         <li>
                             <a class="mbtn" aria-label="service list CRM Solutions" href="/solutions/crm-solutions">
                                 <span>CRM Solutions</span>
-                                <span class="arrow">→</span>
+                                <span class="arrow">&rarr;</span>
                             </a>
                         </li>
 
                         <li>
                             <a class="mbtn" aria-label="service list Marketing Automation" href="/solutions/marketing-automation">
                                 <span>Marketing Automation</span>
-                                <span class="arrow">→</span>
+                                <span class="arrow">&rarr;</span>
                             </a>
                         </li>
                     </ul>
 
                     <div class="category-footer">
                         <a class="mbtn" aria-label="service list Explore Automation, CRM & Integrations" href="/solutions/automation-crm-and-integrations">
-                            Explore Automation, CRM & Integrations →
+                            Explore Automation, CRM & Integrations &rarr;
                         </a>
                     </div>
                 </article>
@@ -223,27 +223,27 @@
                         <li>
                             <a class="mbtn" aria-label="service list Custom Software Development" href="/solutions/custom-software-development">
                                 <span>Custom Software Development</span>
-                                <span class="arrow">→</span>
+                                <span class="arrow">&rarr;</span>
                             </a>
                         </li>
 
                         <li>
                             <a class="mbtn" aria-label="service list Internal Business Tools" href="/solutions/internal-business-tools">
                                 <span>Internal Business Tools</span>
-                                <span class="arrow">→</span>
+                                <span class="arrow">&rarr;</span>
                             </a>
                         </li>
 
                         <li>
                             <a class="mbtn" aria-label="service list IT & Technology Solutions" href="/solutions/it-and-technology-solutions">
                                 <span>IT & Technology Solutions</span>
-                                <span class="arrow">→</span>
+                                <span class="arrow">&rarr;</span>
                             </a>
                         </li>
                     </ul>
 
                     <div class="category-footer">
-                        <a class="mbtn" aria-label="service list Explore Software & Business Systems" href="/solutions/software-and-business-systems"> Explore Software & Business Systems → </a>
+                        <a class="mbtn" aria-label="service list Explore Software & Business Systems" href="/solutions/software-and-business-systems"> Explore Software & Business Systems &rarr; </a>
                     </div>
                 </article>
             </div>
@@ -267,42 +267,42 @@
                         <li>
                             <a class="mbtn" aria-label="service list SEO" href="/solutions/search-engine-optimization">
                                 <span>SEO</span>
-                                <span class="arrow">→</span>
+                                <span class="arrow">&rarr;</span>
                             </a>
                         </li>
 
                         <li>
                             <a class="mbtn" aria-label="service list PPC / Paid Advertising" href="/solutions/ppc-paid-advertising">
                                 <span>PPC / Paid Advertising</span>
-                                <span class="arrow">→</span>
+                                <span class="arrow">&rarr;</span>
                             </a>
                         </li>
 
                         <li>
                             <a class="mbtn" aria-label="service list Email Marketing" href="/solutions/email-marketing">
                                 <span>Email Marketing</span>
-                                <span class="arrow">→</span>
+                                <span class="arrow">&rarr;</span>
                             </a>
                         </li>
 
                         <li>
                             <a class="mbtn" aria-label="service list Analytics & Reporting" href="/solutions/analytics-and-reporting">
                                 <span>Analytics & Reporting</span>
-                                <span class="arrow">→</span>
+                                <span class="arrow">&rarr;</span>
                             </a>
                         </li>
 
                         <li>
                             <a class="mbtn" aria-label="service list Strategy & Optimization" href="/solutions/strategy-and-optimization">
                                 <span>Strategy & Optimization</span>
-                                <span class="arrow">→</span>
+                                <span class="arrow">&rarr;</span>
                             </a>
                         </li>
                     </ul>
 
                     <div class="category-footer">
                         <a class="mbtn" aria-label="service list Explore Marketing, Analytics & Growth" href="/solutions/marketing-analytics-and-growth">
-                            Explore Marketing, Analytics & Growth →
+                            Explore Marketing, Analytics & Growth &rarr;
                         </a>
                     </div>
                 </article>
@@ -445,7 +445,7 @@
         <div class="row g-4">
             <div class="col-md-4" data-aos="fade-up">
                 <div class="proof-stat">
-                    <div class="stat">Weeks → Hours</div>
+                    <div class="stat">Weeks &rarr; Hours</div>
                     <h3>Automated customer onboarding</h3>
                     <p>Replaced a heavily manual onboarding process with an automated data workflow that dramatically reduced processing time.</p>
                 </div>
@@ -453,7 +453,7 @@
 
             <div class="col-md-4" data-aos="fade-up" data-aos-delay="75">
                 <div class="proof-stat">
-                    <div class="stat">70K → 1M+</div>
+                    <div class="stat">70K &rarr; 1M+</div>
                     <h3>Scaled a complex data platform</h3>
                     <p>Helped modernize systems supporting growth from roughly 70,000 product records to more than one million.</p>
                 </div>
