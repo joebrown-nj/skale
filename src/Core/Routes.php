@@ -9,6 +9,7 @@ use App\Core\Http\Request;
 use App\Core\Http\Response;
 use App\Core\Http\Form\LeadFormRequest;
 use App\Core\Services\RequestBlocklistService;
+use App\Core\Services\TrafficAccessService;
 use App\Core\Contracts\ViewInterface;
 use Psr\Container\ContainerInterface;
 use App\Middleware\AuthMiddleware;
@@ -28,6 +29,8 @@ use App\Controllers\LandingPageController;
 
 class Routes
 {
+    private const REGION_RESTRICTION_PATH = '/not-available';
+
     private RouteCollector $router;
     private Dispatcher $dispatcher;
     private ContainerInterface $container;
@@ -62,6 +65,10 @@ class Routes
         $this->router->get('/our-work', array(PortfolioController::class, 'index'));
         $this->router->get('/our-work/{slug}', array(PortfolioController::class, 'getPortfolioDetail'));
         $this->router->get('/problems-we-solve', array(SubPageController::class, 'index'));
+        $this->router->get(self::REGION_RESTRICTION_PATH, function (): void {
+            http_response_code(451);
+            $this->container->get(ViewInterface::class)->render('error/451');
+        });
 
         $this->router->get('/thank-you', array(SubPageController::class, 'thankYou'));
 
@@ -90,8 +97,26 @@ class Routes
         $requestPath = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH) ?? '/';
         $requestPath = rtrim($requestPath, '/') ?: '/';
         $requestBlocklistService = $this->container->get(RequestBlocklistService::class);
+        $trafficAccessService = $this->container->get(TrafficAccessService::class);
 
-        $this->respond(function () use ($requestPath, $requestBlocklistService): void {
+        $this->respond(function () use ($requestPath, $requestBlocklistService, $trafficAccessService): void {
+            if ($requestPath !== self::REGION_RESTRICTION_PATH && $trafficAccessService->shouldBlock($_SERVER)) {
+                if ($this->isPageRequestMethod() && ! $this->expectsJsonResponse()) {
+                    header('Location: ' . self::REGION_RESTRICTION_PATH, true, 302);
+                    return;
+                }
+
+                http_response_code(451);
+
+                if ($this->expectsJsonResponse()) {
+                    echo JsonResponse::error('Skale is not available in your region.');
+                    return;
+                }
+
+                $this->container->get(ViewInterface::class)->render('error/451');
+                return;
+            }
+
             $matchedRule = $requestBlocklistService->findMatchingRequestRule($_SERVER, $requestPath);
 
             if ($matchedRule !== null) {
