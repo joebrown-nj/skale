@@ -38,6 +38,11 @@ final class BusinessToolsController
         $this->renderPage('inc/business-tools/sitemap', 'xml-sitemap');
     }
 
+    public function automationRoiCalculator(): void
+    {
+        $this->renderPage('inc/business-tools/automation-roi-calculator', 'automation-roi-calculator');
+    }
+
     public function run(): JsonResponse
     {
         $lastRun = (int) ($_SESSION['business_tool_last_run'] ?? 0);

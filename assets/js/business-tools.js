@@ -491,4 +491,119 @@
     });
 })();
 
+/* ROI calculator */
+const initializeRoiCalculator = () => {
+    const form = document.getElementById('roiForm');
 
+    if (!form || form.dataset.roiInitialized === 'true') return;
+
+    form.dataset.roiInitialized = 'true';
+
+    const money = new Intl.NumberFormat('en-US', {
+        style: 'currency',
+        currency: 'USD',
+        maximumFractionDigits: 0
+    });
+    const num = new Intl.NumberFormat('en-US', {
+        maximumFractionDigits: 1
+    });
+    let report = null;
+
+    function calculate() {
+        if (!form.checkValidity()) {
+            report = null;
+            $('#invalid').removeClass('d-none');
+            $('#results').addClass('d-none');
+            $('#download,#print').prop('disabled', true);
+            return;
+        }
+        $('#invalid').addClass('d-none');
+        $('#results').removeClass('d-none');
+        $('#download,#print').prop('disabled', false);
+        const v = {};
+
+        $('.calc-input').each(function() {
+            v[this.id] = this.valueAsNumber;
+        });
+
+        const baseHours = v.staff * v.hours * v.weeks,
+            base = baseHours * v.rate,
+            recovered = baseHours * v.percent / 100,
+            gross = recovered * v.rate,
+            value = gross * v.realization / 100,
+            remaining = base - gross,
+            unrealized = gross - value,
+            costs = v.setup + 12 * v.monthly,
+            net = value - costs,
+            monthlyNet = value / 12 - v.monthly;
+
+        const roi = costs > 0 ? num.format(net / costs * 100) + '%' : 'N/A (zero cost)';
+        const payback = monthlyNet > 0 ? num.format(v.setup / monthlyNet) + ' months' : (v.setup === 0 && monthlyNet === 0 ? 'N/A' : 'Not reached');
+
+        $('#savedHours').text(num.format(recovered));
+        $('#monthlyHours').text(num.format(recovered / 12));
+        $('#annualValue,#realized').text(money.format(value));
+        $('#net').text(money.format(net)).toggleClass('text-danger', net < 0).toggleClass('text-success', net > 0);
+        $('#roi').text(roi);
+        $('#payback').text(payback);
+        $('#remaining').text(money.format(remaining));
+        $('#unrealized').text(money.format(unrealized));
+
+        $('#totalCost').text(money.format(costs));
+        [
+            [remaining, '#remainingBar'],
+            [unrealized, '#unrealizedBar'],
+            [value, '#valueBar']
+        ].forEach(([x, id]) => $(id).css('width', (base ? x / base * 100 : 0) + '%'));
+
+        $('#costChart').attr('aria-label', 'Remaining manual labor ' + money.format(remaining) + ', unrealized recovered value ' + money.format(unrealized) + ', realized labor value ' + money.format(value));
+        $('#insight').text(net > 0 ? 'Under these assumptions, the modeled first-year labor value exceeds the investment. Validate the workflow and costs before proceeding.' : net < 0 ? 'Under these assumptions, the investment does not recover its costs in the first year. Consider a smaller scope or a different workflow.' : 'Under these assumptions, the modeled first-year value equals costs.');
+
+        report = [
+            ['Skale Business Automation ROI Calculator', 'Planning estimate'],
+            ['Workflow', $('#workflow').val() || 'Not specified'],
+            ['Employees', v.staff],
+            ['Weekly hours per employee', v.hours],
+            ['Hourly labor cost USD', v.rate],
+            ['Working weeks', v.weeks],
+            ['Automation percentage', v.percent],
+            ['Realization percentage', v.realization],
+            ['Implementation cost USD', v.setup],
+            ['Monthly ongoing cost USD', v.monthly],
+            ['Annual hours recovered', recovered],
+            ['Annual realized labor value USD', value],
+            ['First-year costs USD', costs],
+            ['First-year net value USD', net],
+            ['First-year ROI', roi],
+            ['Payback', payback],
+            ['Note', 'Recovered labor value is not necessarily cash savings. Benefits assumed immediate and constant.']
+        ];
+    }
+
+    $(form).on('submit', e => e.preventDefault());
+    $(form).on('input change', calculate);
+    $(form).on('reset', () => setTimeout(calculate, 0));
+    $('#print').on('click', () => window.print());
+
+    $('#download').on('click', function() {
+        if (!report) return;
+        const csv = report.map(row => row.map(cell => '"' + String(cell).replace(/"/g, '""') + '"').join(',')).join('\r\n');
+        const url = URL.createObjectURL(new Blob(['\uFEFF' + csv], {
+            type: 'text/csv;charset=utf-8;'
+        }));
+
+        const a = document.createElement('a');
+
+        a.href = url;
+        a.download = 'skale-automation-roi.csv';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+    });
+
+    calculate();
+};
+
+initializeRoiCalculator();
+window.addEventListener('skale:page-view', initializeRoiCalculator);

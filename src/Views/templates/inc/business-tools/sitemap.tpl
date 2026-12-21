@@ -2,7 +2,7 @@
 
 <link rel="stylesheet" href="{$smarty.ENV.WEB_ROOT}css/business-tools.min.css" data-ajax-managed-stylesheet="true">
 
-{include file="inc/business-tools/nav.tpl"}
+{include file="inc/business-tools/inc/nav.tpl"}
 
 <main>
     <section class="hero section-pad">
@@ -63,6 +63,8 @@
             </div>
         </div>
     </section>
+
+    {include file="inc/business-tools/inc/explore-more-tools.tpl"}
 </main>
 
 {include file="inc/layout/footer.tpl"}

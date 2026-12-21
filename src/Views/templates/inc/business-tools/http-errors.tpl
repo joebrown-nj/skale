@@ -113,7 +113,7 @@ This is a limited preview, not the full report. You can view and download the pr
 </section>
 </main> *}
 
-{include file="inc/business-tools/nav.tpl"}
+{include file="inc/business-tools/inc/nav.tpl"}
 
 <main>
     <section class="hero section-pad">
@@ -426,6 +426,9 @@ This is a limited preview, not the full report. You can view and download the pr
             </div>
         </div>
     </section>
+
+    {include file="inc/business-tools/inc/explore-more-tools.tpl"}
+
     <section class="hero py-5">
         <div class="container text-center" data-aos="fade-up">
             <h2 class="fw-bold text-light">Your website should work as hard as you do.</h2>

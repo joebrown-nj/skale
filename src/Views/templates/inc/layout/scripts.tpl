@@ -8,4 +8,4 @@
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 
 <script defer src="{$smarty.ENV.WEB_ROOT}js/main.min.js"></script>
-<script defer src="{$smarty.ENV.WEB_ROOT}js/business-tools.min.js?v=20261218-1"></script>
+<script defer src="{$smarty.ENV.WEB_ROOT}js/business-tools.min.js"></script>
