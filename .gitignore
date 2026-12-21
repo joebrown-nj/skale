@@ -1,4 +1,6 @@
 node_modules/
+scripts/business-tools/.venv/
+scripts/business-tools/data/
 public_html/images/
 public_html/videos/
 vendor/

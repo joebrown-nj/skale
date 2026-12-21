@@ -18,10 +18,12 @@ export const cssAssets = [
     [`${cssSourceRoot}/thank-you.css`, `${publicCssRoot}/thank-you.min.css`],
     [`${cssSourceRoot}/header-footer-show.css`, `${publicCssRoot}/header-footer-show.min.css`],
     [`${cssSourceRoot}/header-footer-hide.css`, `${publicCssRoot}/header-footer-hide.min.css`],
-    [`${cssSourceRoot}/subpage.css`, `${publicCssRoot}/subpage.min.css`]
+    [`${cssSourceRoot}/subpage.css`, `${publicCssRoot}/subpage.min.css`],
+    [`${cssSourceRoot}/business-tools.css`, `${publicCssRoot}/business-tools.min.css`],
 ];
 
 export const jsAssets = [
     [`${jsSourceRoot}/google.js`, `${publicJsRoot}/google.min.js`],
     [`${jsSourceRoot}/main.js`, `${publicJsRoot}/main.min.js`],
+    [`${jsSourceRoot}/business-tools.js`, `${publicJsRoot}/business-tools.min.js`],
 ];

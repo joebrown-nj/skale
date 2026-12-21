@@ -1,0 +1,37 @@
+App 561683 output: tput: No value for $TERM and no -T specified
+App 561683 output: Traceback (most recent call last):
+App 561683 output:   File "/opt/alt/ruby27/share/passenger/helper-scripts/wsgi-loader.py", line 384, in <module>
+App 561683 output:     app_module = load_app()
+App 561683 output:                  ^^^^^^^^
+App 561683 output: ^^
+App 561683 output:   File "/opt/alt/ruby27/share/passenger/helper-scripts/wsgi-loader.py", line 88, in load_app
+App 561683 output:     spec.loader.exec_module(app_module)
+App 561683 output:   File "<frozen importlib._bootstrap_external>", line 940, in exec_module
+App 561683 output:   File "<frozen importlib._bootstrap>", line 241, in _call_with_frames_removed
+App 561683 output:   File "/home/jgl4mgjefbnw/business-tools-api/passenger_wsgi.py", line 1, in <module>
+App 561683 output:     from app import app as application
+App 561683 output:   File "/home/jgl4mgjefbnw/business-tools-api/app.py", line 11, in <module>
+App 561683 output:     from flask import Flask, abort, jsonify, request, send_file
+App 561683 output: ModuleNotFoundError: No module named 'flask'
+App 561889 output: tput: No value for $TERM and no -T specified
+App 561889 output: Traceback (most recent call last):
+App 561889 output:   File "/opt/alt/ruby27/share/passenger/helper-scripts/wsgi-loader.py", line 384, in <module>
+App 561889 output:     app_module = load_app()
+App 561889 output:                  ^^^^^^^^^^
+App 561889 output:   File "/opt/alt/ruby27/share/passenger/helper-scripts/wsgi-loader.py", line 88, in load_app
+App 561889 output:     spec.loader.exec_module(app_module)
+App 561889 output:   File "<frozen importlib._bootstrap_external>", line 940, in exec_module
+App 561889 output:   File "<frozen importlib._bootstrap>", line 241, in _call_with_frames_removed
+App 561889 output:   File "/home/jgl4mgjefbnw/business-tools-api/passenger_wsgi.py", line 1, in <module>
+App 561889 output:     from app import app as application
+App 561889 output:   File "/home/jgl4mgjefbnw/business-tools-api/app.py", line 11, in <module>
+App 561889 output:     from flask import Flask, abort, jsonify, request, send_file
+App 561889 output: ModuleNotFoundError: No module named 'flask'
+App 573545 output: tput: No value for $TERM and no -T specified
+App 601784 output: tput: No value for $TERM and no -T specified
+App 830990 output: tput: No value for $TERM and no -T specified
+App 840668 output: tput: No value for $TERM and no -T specified
+App 863603 output: tput: No value for $TERM and no -T specified
+App 882217 output: tput: No value for $TERM and no -T specified
+App 888713 output: tput: No value for $TERM and no -T specified
+App 910779 output: tput: No value for $TERM and no -T specified

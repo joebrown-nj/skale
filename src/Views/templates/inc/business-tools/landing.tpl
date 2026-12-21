@@ -1,0 +1,40 @@
+{include file="inc/layout/header.tpl"}
+
+<link rel="stylesheet" href="{$smarty.ENV.WEB_ROOT}css/business-tools.min.css" data-ajax-managed-stylesheet="true">
+
+{include file="inc/business-tools/nav.tpl"}
+
+<main>
+    <section class="hero section-pad">
+        <div class="container text-center" data-aos="fade-up">
+            <div class="eyebrow text-info mb-3">Free business tools</div>
+            <h1 class="text-light display-5 fw-bold">Practical website tools, free to use.</h1>
+            <p class="lead mx-auto">Find broken website resources or create a clean XML sitemap. No account is needed to get started.</p>
+        </div>
+    </section>
+
+    <section class="section-pad soft">
+        <div class="container">
+            <div class="row g-4">
+                <div class="col-md-6" data-aos="fade-up">
+                    <div class="card h-100 p-4">
+                        <i class="bi bi-exclamation-octagon feature-icon"></i>
+                        <h2 class="h3 mt-3">HTTP Error Checker</h2>
+                        <p>Scan up to {$data.previewLimit} pages for broken links, missing resources, access restrictions and server errors.</p>
+                        <a class="mbtn mt-auto stretched-link" href="/business-tools/http-error-checker">Check a website <i class="bi bi-arrow-right"></i></a>
+                    </div>
+                </div>
+                <div class="col-md-6" data-aos="fade-up" data-aos-delay="100">
+                    <div class="card h-100 p-4">
+                        <i class="bi bi-diagram-3 feature-icon"></i>
+                        <h2 class="h3 mt-3">XML Sitemap Generator</h2>
+                        <p>Discover public pages, preview the results and download a search-engine-ready XML sitemap.</p>
+                        <a class="mbtn mt-auto stretched-link" href="/business-tools/xml-sitemap-generator">Build a sitemap <i class="bi bi-arrow-right"></i></a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</main>
+
+{include file="inc/layout/footer.tpl"}

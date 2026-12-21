@@ -48,6 +48,10 @@
                         </li>
 
                         <li class="mb-2">
+                            <a href="{$smarty.ENV.SITE_URL}business-tools" class="mbtn" aria-label="footer business tools">Free Tools</a>
+                        </li>
+
+                        <li class="mb-2">
                             <a href="{$smarty.ENV.SITE_URL}{$smarty.ENV.URL_CONTACT}" class="mbtn" aria-label="footer contact">Contact</a>
                         </li>
                     </ul>

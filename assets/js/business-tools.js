@@ -1,0 +1,494 @@
+// INTEGRATION: Set these to your existing same-origin PHP endpoints.
+// scan endpoint: POST JSON {url}; returns {id,url,pagesScanned,resourcesChecked,successfulRequests,hasMore,findings:[{status,url,source,action}]}.
+// report endpoint: POST JSON {reportId,email,helpRequested}; returns {success:true}.
+// For asynchronous jobs, replace the scan request with your start/poll workflow and call updateProgress with real counts.
+// const config = {
+//     scanEndpoint: '/business-tools/run',
+//     reportEndpoint: '/business-tools/run'
+// };
+// const $ = id => document.getElementById(id);
+// let report = null,
+//     controller = null;
+
+// function updateProgress(percent, message) {
+//     $('progressFill').style.width = percent + '%';
+//     $('progressBar').setAttribute('aria-valuenow', percent);
+//     $('progressText').textContent = message;
+// }
+
+// function actionFor(status) {
+//     if (status === 404) return 'Correct the link or restore the resource.';
+//     if (status === 403) return 'Review permissions and crawler restrictions.';
+//     if (status === 429) return 'Retry later; review rate limits.';
+//     if (status >= 500) return 'Investigate hosting and application logs.';
+//     return 'Review the response and verify manually.';
+// }
+
+// function renderRows() {
+//     const filter = $('filter').value,
+//         q = $('searchResults').value.toLowerCase();
+//     const rows = report.findings.filter(r => {
+//         const s = String(r.status ?? '');
+//         return (filter === 'all' || (filter === 'other' ? !/^[45]/.test(s) : s.startsWith(filter))) && [r.url, r.source, r.status].join(' ').toLowerCase().includes(q)
+//     });
+//     $('resultRows').replaceChildren();
+//     for (const r of rows) {
+//         const tr = document.createElement('tr');
+//         for (const value of [r.status ?? 'Unverified', r.url, r.source ?? '—', r.action || actionFor(Number(r.status))]) {
+//             const td = document.createElement('td');
+//             td.textContent = value;
+//             tr.append(td)
+//         }
+//         $('resultRows').append(tr)
+//     }
+//     $('emptyResults').hidden = rows.length > 0;
+// }
+
+// function renderReport(data) {
+//     if (!Array.isArray(data.findings)) throw Error('Unexpected report format.');
+//     report = data;
+//     $('reportUrl').textContent = data.url;
+//     $('pagesCount').textContent = data.pagesScanned;
+//     $('resourceCount').textContent = data.resourcesChecked;
+//     $('successCount').textContent = data.successfulRequests;
+//     $('issueCount').textContent = data.findings.length;
+//     $('coverageNotice').textContent = data.hasMore ? 'The free scan limit was reached. Additional discovered pages remain unchecked.' : 'All pages discovered within this crawl were checked. This does not guarantee every page on your website was discovered.';
+//     $('fullReportCard').hidden = !data.hasMore;
+//     $('recommendation').textContent = data.findings.some(r => Number(r.status) >= 500) ? 'Investigate server errors first, then review broken links and other failed requests.' : data.findings.length ? 'Review broken internal links and failed resources. Verify blocked requests manually.' : 'No issues were reported by this crawl. Other website problems may still exist.';
+//     $('helpHeading').textContent = data.findings.length ? 'Found problems? Let’s get them fixed.' : 'Want a deeper website review?';
+//     $('helpCopy').textContent = data.findings.length ? 'You may not need a new website. Targeted repairs can make a meaningful difference.' : 'Explore performance, usability and conversion opportunities beyond HTTP responses.';
+//     const link = new URL('https://skaleup.it.com/contact');
+//     if (data.id) link.searchParams.set('report_id', data.id);
+//     $('helpLink').href = link.href;
+//     renderRows();
+//     $('results').hidden = false;
+//     AOS.refreshHard();
+//     $('results').scrollIntoView({
+//         behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'
+//     });
+// }
+// $('scanForm').addEventListener('submit', async e => {
+//     e.preventDefault();
+//     $('scanMessage').textContent = '';
+//     if (!config.scanEndpoint) {
+//         $('scanMessage').textContent = 'Scanner integration required: configure your existing PHP scan endpoint in this template.';
+//         return
+//     }
+//     let url;
+//     try {
+//         url = new URL($('website').value);
+//         if (!['http:', 'https:'].includes(url.protocol)) throw Error()
+//     } catch {
+//         $('scanMessage').textContent = 'Enter a valid HTTP or HTTPS website address.';
+//         return
+//     }
+//     $('results').hidden = true;
+//     $('scanButton').disabled = true;
+//     $('progressSection').hidden = false;
+//     controller = new AbortController();
+//     updateProgress(0, 'Scan requested. Waiting for the server to complete the crawl.');
+//     try {
+//         const res = await fetch(config.scanEndpoint, {
+//             method: 'POST',
+//             headers: {
+//                 'Content-Type': 'application/json'
+//             },
+//             body: JSON.stringify({
+//                 url: url.href
+//             }),
+//             signal: controller.signal
+//         });
+//         if (!res.ok) throw Error('The scan could not be completed. Please try again later.');
+//         renderReport(await res.json())
+//     } catch (err) {
+//         $('scanMessage').textContent = err.name === 'AbortError' ? 'Request canceled. The server may still be processing the crawl.' : err.message
+//     } finally {
+//         $('scanButton').disabled = false;
+//         $('progressSection').hidden = true;
+//         controller = null
+//     }
+// });
+// $('cancelScan').addEventListener('click', () => controller?.abort());
+// $('filter').addEventListener('change', renderRows);
+// $('searchResults').addEventListener('input', renderRows);
+// $('downloadCsv').addEventListener('click', () => {
+//     if (!report) return;
+//     const cell = v => '"' + String(v ?? '').replace(/^[\s]*[=+\-@\t\r]/, "'$&").replaceAll('"', '""') + '"';
+//     const csv = [
+//         ['Status', 'URL', 'Source', 'Recommended action'], ...report.findings.map(r => [r.status, r.url, r.source, r.action || actionFor(Number(r.status))])
+//     ].map(row => row.map(cell).join(',')).join('\r\n');
+//     const u = URL.createObjectURL(new Blob([csv], {
+//         type: 'text/csv;charset=utf-8'
+//     }));
+//     const a = document.createElement('a');
+//     a.href = u;
+//     a.download = 'skale-website-error-report.csv';
+//     a.click();
+//     setTimeout(() => URL.revokeObjectURL(u), 1000)
+// });
+// $('reportForm').addEventListener('submit', async e => {
+//     e.preventDefault();
+//     if (!config.reportEndpoint) {
+//         $('reportMessage').textContent = 'Report request integration required.';
+//         return
+//     }
+//     const button = e.submitter;
+//     button.disabled = true;
+//     try {
+//         const res = await fetch(config.reportEndpoint, {
+//             method: 'POST',
+//             headers: {
+//                 'Content-Type': 'application/json'
+//             },
+//             body: JSON.stringify({
+//                 reportId: report.id,
+//                 email: $('reportEmail').value,
+//                 helpRequested: $('helpRequested').checked
+//             })
+//         });
+//         if (!res.ok || !(await res.json()).success) throw Error();
+//         $('reportMessage').textContent = 'Your report request has been received.';
+//         button.hidden = true
+//     } catch {
+//         $('reportMessage').textContent = 'Unable to submit your request. Please try again.'
+//     } finally {
+//         button.disabled = false
+//     }
+// });
+
+
+
+
+(() => {
+    const workspace = document.querySelector('[data-business-tool]');
+    if (!workspace) return;
+    const runForm = document.querySelector('#tool-run-form');
+    const unlockForm = document.querySelector('#tool-unlock-form');
+    const status = document.querySelector('#tool-status');
+    const results = document.querySelector('#tool-results');
+    const wait = milliseconds => new Promise(resolve => setTimeout(resolve, milliseconds));
+    const showStatus = (message, error = false) => { 
+        status.hidden=false; 
+        status.classList.toggle('is-error',error); 
+        status.textContent=message; 
+    };
+    const readResponse = async response => { 
+        let data; 
+        try{
+            data=await response.json()
+        }catch(error){
+            throw new Error(`The server returned an unreadable response (${response.status}).`)
+        } 
+        if(!response.ok||data.error) throw new Error(Array.isArray(data.error)?data.error.join(' '):(data.error||'Something went wrong.')); 
+        return data.success; 
+    };
+    const post = (url,body) => fetch(url,{
+        method:'POST',
+        body,
+        headers:{Accept:'application/json','X-Requested-With':'XMLHttpRequest'}
+    }).then(readResponse);
+    const guidance = row => {
+        if(row.issue_category) return row;
+        if(row.status===403||row.status===401) return {...row,issue_category:'Access restricted',severity:'review',confidence:'Needs review',explanation:'Access was denied. This may be intentional or caused by bot protection.',recommended_action:'Review permissions, crawler restrictions, and security rules before changing anything.'};
+        if(row.status>=500) return {...row,issue_category:'Server error',severity:'high',confidence:'Confirmed',explanation:'The website server could not serve this resource successfully.',recommended_action:'Investigate application errors, server logs, hosting capacity, and maintenance status.'};
+        if(row.type==='HREF'||row.type==='PAGE') return {...row,issue_category:'Broken page link',severity:'high',confidence:'Confirmed',explanation:'Visitors may be unable to reach this page.',recommended_action:'Update the link, restore the page, or redirect it to a working page.'};
+        if(row.type==='IMG') return {...row,issue_category:'Missing image',severity:'medium',confidence:'Confirmed',explanation:'Part of the website may not display correctly.',recommended_action:'Restore or replace the image and update its reference.'};
+        return {...row,issue_category:'Other failed request',severity:'review',confidence:'Needs review',explanation:'This resource could not be checked successfully.',recommended_action:'Retry the request and investigate it if the problem continues.'};
+    };
+    const addSummaryCard = (container,label,value,description,priority='') => {
+        const card=document.createElement('div');card.className=priority?'issue-card':'health-metric';
+        const labelElement=document.createElement('span');labelElement.textContent=label;card.appendChild(labelElement);
+        const number=document.createElement('strong');number.textContent=value;card.appendChild(number);
+        if(description){const text=document.createElement('p');text.textContent=description;card.appendChild(text)}
+        if(priority){const badge=document.createElement('span');badge.className=`priority priority-${priority.toLowerCase()}`;badge.textContent=priority;card.appendChild(badge)}
+        container.appendChild(card);
+    };
+    const poll = async jobToken => {
+        let failedPolls=0;
+        for (;;) {
+            let job;
+            try {
+                job = await fetch(
+                    `/business-tools/status/${encodeURIComponent(jobToken)}?t=${Date.now()}`,
+                    {
+                        cache:'no-store',
+                        headers:{
+                            Accept:'application/json',
+                            'X-Requested-With':'XMLHttpRequest',
+                            'Cache-Control':'no-cache'
+                        }
+                    }).then(readResponse);
+                failedPolls=0
+            } catch (error) {
+                failedPolls+=1;
+                if(failedPolls>=4) throw error;
+                showStatus('The connection was interrupted. Reconnecting…');
+                await wait(2000);
+                continue;
+            }
+            console.log(job.message);
+            showStatus(job.message||'Crawling website…');
+            if(job.status==='complete') return job;
+            if(job.status==='failed') throw new Error(job.message||'The crawl failed.');
+            await wait(100);
+        }
+    };
+    const renderPreview = data => {
+        document.querySelector('#preview-token').value=data.token;
+        const download=document.querySelector('#preview-download');download.href=data.preview_download;download.hidden=false;
+        const isErrors=data.tool==='http-errors';
+        const rows=isErrors?data.rows.map(guidance):data.rows;
+        if(isErrors){
+            const summary=document.querySelector('#health-summary');summary.hidden=false;
+            let domain=data.url;try{domain=new URL(data.url).hostname}catch(error){}
+            document.querySelector('#health-report-domain').textContent=domain;
+            const resourcesChecked=data.resources_checked??data.pages_crawled;
+            const working=data.working_resources??Math.max(0,resourcesChecked-data.errors_found);
+            const metrics=document.querySelector('#health-metrics');metrics.textContent='';
+            addSummaryCard(metrics,'Pages scanned',data.pages_crawled);
+            addSummaryCard(metrics,'Resources checked',resourcesChecked);
+            addSummaryCard(metrics,'Working resources',working);
+            addSummaryCard(metrics,'Issues discovered',data.errors_found);
+            addSummaryCard(metrics,'Successful resource requests',`${data.success_rate??(resourcesChecked?((working/resourcesChecked)*100).toFixed(1):100)}%`);
+            const counts=data.issue_summary||{
+                server_errors:rows.filter(row=>row.issue_category==='Server error').length,
+                broken_page_links:rows.filter(row=>row.issue_category==='Broken page link').length,
+                missing_images:rows.filter(row=>row.issue_category==='Missing image').length,
+                other_failed_requests:rows.filter(row=>!['Server error','Broken page link','Missing image'].includes(row.issue_category)).length
+            };
+            const issues=document.querySelector('#issue-summary');issues.textContent='';
+            addSummaryCard(issues,'Server errors',counts.server_errors,'Some website resources could not be served successfully.','High');
+            addSummaryCard(issues,'Broken page links',counts.broken_page_links,'Visitors may be unable to reach important pages.','High');
+            addSummaryCard(issues,'Missing images',counts.missing_images,'Parts of your website may not display correctly.','Medium');
+            addSummaryCard(issues,'Other failed requests',counts.other_failed_requests,'These resources require further investigation.','Review');
+            document.querySelector('#repair-cta').hidden=false;
+        }
+        document.querySelector('#result-title').textContent=isErrors?'HTTP errors found':'Pages discovered';
+        document.querySelector('#result-count').textContent=isErrors
+            ? `${data.errors_found} issues across ${data.affected_references||data.errors_found} references · ${data.pages_crawled} pages crawled`
+            : `${data.pages_crawled} pages`;
+        document.querySelector('#result-head').innerHTML=isErrors
+            ? '<tr><th>Issue</th><th>What it means</th><th>URL</th><th>Found on</th><th>Priority</th><th>Confidence</th><th>Recommended action</th></tr>'
+            : '<tr><th>URL</th><th>Last modified</th></tr>';
+        const tbody=document.querySelector('#result-body'); tbody.textContent='';
+        rows.slice(0,Number(workspace.dataset.previewLimit)).forEach(row=>{const tr=document.createElement('tr');const values=isErrors?[`${row.issue_category}${row.status?` (${row.status})`:''}`,row.explanation,row.url,row.found_on,row.severity,row.confidence,row.recommended_action]:[row.url,row.last_modified||'—'];values.forEach(value=>{const td=document.createElement('td');td.textContent=value||'—';tr.appendChild(td)});tbody.appendChild(tr)});
+        status.hidden=true; results.hidden=false; results.scrollIntoView({behavior:'smooth',block:'start'});
+    };
+    runForm.addEventListener('submit',async event=>{
+        event.preventDefault();
+        const button = runForm.querySelector('button');
+        button.disabled = true;
+        results.hidden = true;
+        showStatus('Submitting your crawl…');
+        const payload = new FormData(runForm);
+        payload.append('tool',workspace.dataset.businessTool);
+        try{
+            const started = await post('/business-tools/run',payload);
+            const completed = await poll(started.job_token);
+            renderPreview(completed.result);
+        }catch(error){
+            showStatus(error.message,true)
+        }finally{
+            button.disabled = false;
+        }
+    });
+    unlockForm.addEventListener('submit',async event=>{
+        event.preventDefault();
+        const button=unlockForm.querySelector('button');
+        button.disabled=true;
+        button.textContent='Submitting…';
+        showStatus('Submitting your full report request…');
+        try{
+            const response=await post('/business-tools/unlock',new FormData(unlockForm));
+            showStatus(response.message);
+            unlockForm.hidden=true;
+            button.textContent='Request received';
+        }catch(error){
+            showStatus(error.message,true);
+            status.scrollIntoView({behavior:'smooth'});
+            button.disabled=false;
+            button.textContent='Email me the full report';
+        }
+    });
+})();
+
+// Sitemap generator integration using the same asynchronous job flow as the
+// HTTP error checker, with sitemap-specific progress and result rendering.
+(() => {
+    const form = document.querySelector('#sitemapScanForm');
+    if (!form) return;
+    const element = id => document.getElementById(id);
+    const wait = milliseconds => new Promise(resolve => setTimeout(resolve, milliseconds));
+    let canceled = false;
+
+    const readResponse = async response => {
+        let payload;
+        try { payload = await response.json(); }
+        catch { throw new Error(`The server returned an unreadable response (${response.status}).`); }
+        if (!response.ok || payload.error) throw new Error(Array.isArray(payload.error) ? payload.error.join(' ') : payload.error || 'Something went wrong.');
+        return payload.success;
+    };
+    const post = (url, body) => fetch(url, {method:'POST',body,headers:{Accept:'application/json','X-Requested-With':'XMLHttpRequest'}}).then(readResponse);
+    const updateProgress = (percent, message) => {
+        const bounded = Math.max(0, Math.min(100, Math.round(percent)));
+        element('sitemapProgressFill').style.width = `${bounded}%`;
+        element('sitemapProgressBar').setAttribute('aria-valuenow', bounded);
+        element('sitemapProgressText').textContent = message;
+    };
+    const poll = async token => {
+        let failures = 0;
+        while (!canceled) {
+            try {
+                const job = await fetch(`/business-tools/status/${encodeURIComponent(token)}?t=${Date.now()}`, {cache:'no-store',headers:{Accept:'application/json','X-Requested-With':'XMLHttpRequest','Cache-Control':'no-cache'}}).then(readResponse);
+                failures = 0;
+                const progress = job.progress || {};
+                const scanned = Number(progress.pages_crawled || 0), maximum = Number(progress.max_pages || 50);
+                updateProgress(maximum ? scanned / maximum * 100 : 0, job.message || `Scanned ${scanned} pages.`);
+                if (job.status === 'complete') return job.result;
+                if (job.status === 'failed') throw new Error(job.error || job.message || 'The sitemap scan failed.');
+            } catch (error) {
+                if (++failures >= 4) throw error;
+                updateProgress(Number(element('sitemapProgressBar').getAttribute('aria-valuenow')), 'The connection was interrupted. Reconnecting…');
+            }
+            await wait(1000);
+        }
+        throw new DOMException('The status request was canceled. The server may still finish the scan.', 'AbortError');
+    };
+    const render = data => {
+        const rows = Array.isArray(data.rows) ? data.rows : [];
+        element('sitemapReportToken').value = data.token || '';
+        element('sitemapReportUrl').textContent = data.url || '';
+        const pagesInSitemap = Number(data.pages_in_sitemap ?? rows.length);
+        element('sitemapResultCount').textContent = `${pagesInSitemap} pages included`;
+        element('sitemapCoverageNotice').textContent = data.has_more
+            ? `The generator reached its ${data.limit || data.pages_crawled || pagesInSitemap}-page crawl limit while more pages remained. Download the generated sitemap below, or fill out the form to contact Skale about a complete sitemap.`
+            : `Your sitemap contains all ${pagesInSitemap} public pages discovered during this crawl and is ready to download.`;
+        element('sitemapFullReportCard').hidden = !data.has_more;
+        const download = element('sitemapDownload');
+        download.href = data.preview_download || '#';
+        download.hidden = !data.preview_download;
+        element('sitemapResults').hidden = false;
+        if (window.AOS?.refreshHard) window.AOS.refreshHard();
+        element('sitemapResults').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});
+    };
+    form.addEventListener('submit',async event=>{
+        event.preventDefault();element('sitemapScanMessage').textContent='';element('sitemapResults').hidden=true;element('sitemapScanButton').disabled=true;element('sitemapProgressSection').hidden=false;canceled=false;updateProgress(0,'Submitting your sitemap scan…');
+        element('sitemapProgressSection').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});
+        const payload=new FormData(form);payload.append('tool',form.dataset.tool || 'xml-sitemap');
+        try{const started=await post('/business-tools/run',payload);render(await poll(started.job_token));updateProgress(100,'Sitemap scan complete.');}
+        catch(error){element('sitemapScanMessage').textContent=error.name==='AbortError'?error.message:`Unable to complete the sitemap scan: ${error.message}`;}
+        finally{element('sitemapScanButton').disabled=false;element('sitemapProgressSection').hidden=true;}
+    });
+    element('sitemapCancelScan').addEventListener('click',()=>{canceled=true});
+    element('sitemapReportForm').addEventListener('submit',async event=>{
+        event.preventDefault();const button=event.submitter;button.disabled=true;element('sitemapReportMessage').textContent='';
+        try{const response=await post('/business-tools/unlock',new FormData(event.currentTarget));element('sitemapReportMessage').textContent=response.message;button.hidden=true;}
+        catch(error){element('sitemapReportMessage').textContent=error.message;}
+        finally{button.disabled=false;}
+    });
+})();
+
+// Integration for the redesigned template. The commented reference implementation
+// above is intentionally retained for comparison and future reuse.
+(() => {
+    const scanForm = document.querySelector('#scanForm');
+    if (!scanForm) return;
+    const element = id => document.getElementById(id);
+    const wait = milliseconds => new Promise(resolve => setTimeout(resolve, milliseconds));
+    let report = null;
+    let pollingCanceled = false;
+
+    const readResponse = async response => {
+        let payload;
+        try { payload = await response.json(); }
+        catch { throw new Error(`The server returned an unreadable response (${response.status}).`); }
+        if (!response.ok || payload.error) throw new Error(Array.isArray(payload.error) ? payload.error.join(' ') : payload.error || 'Something went wrong.');
+        return payload.success;
+    };
+    const post = (url, body) => fetch(url, {method:'POST', body, headers:{Accept:'application/json','X-Requested-With':'XMLHttpRequest'}}).then(readResponse);
+    const updateProgress = (percent, message) => {
+        const bounded = Math.max(0, Math.min(100, Math.round(percent)));
+        element('progressFill').style.width = `${bounded}%`;
+        element('progressBar').setAttribute('aria-valuenow', bounded);
+        element('progressText').textContent = message;
+    };
+    const poll = async token => {
+        let failures = 0;
+        while (!pollingCanceled) {
+            try {
+                const job = await fetch(`/business-tools/status/${encodeURIComponent(token)}?t=${Date.now()}`, {cache:'no-store',headers:{Accept:'application/json','X-Requested-With':'XMLHttpRequest','Cache-Control':'no-cache'}}).then(readResponse);
+                failures = 0;
+                const progress = job.progress || {};
+                const scanned = Number(progress.pages_crawled || 0), maximum = Number(progress.max_pages || 50);
+                updateProgress(maximum ? scanned / maximum * 100 : 0, job.message || `Scanned ${scanned} pages.`);
+                if (job.status === 'complete') return job.result;
+                if (job.status === 'failed') throw new Error(job.error || job.message || 'The crawl failed.');
+            } catch (error) {
+                if (++failures >= 4) throw error;
+                updateProgress(Number(element('progressBar').getAttribute('aria-valuenow')), 'The connection was interrupted. Reconnecting…');
+            }
+            await wait(1000);
+        }
+        throw new DOMException('The status request was canceled. The server may still finish the crawl.', 'AbortError');
+    };
+    const normalizeFinding = row => ({
+        status:Number(row.status || 0), label:row.issue_category || (row.status ? `HTTP ${row.status}` : 'Unverified request'),
+        url:row.url || '', source:row.found_on || '—', action:row.recommended_action || 'Review the response and verify the resource manually.',
+        priority:row.severity || 'review', explanation:row.explanation || row.status_text || row.error || 'The request was unsuccessful.'
+    });
+    const visibleFindings = () => {
+        const filter = element('filter').value, query = element('searchResults').value.trim().toLowerCase();
+        return report.findings.filter(row => {
+            const status = String(row.status || '');
+            const matchesFilter = filter === 'all' || (filter === 'other' ? !/^[45]/.test(status) : status.startsWith(filter));
+            return matchesFilter && [row.label,row.url,row.source,row.explanation,row.action].join(' ').toLowerCase().includes(query);
+        });
+    };
+    const renderRows = () => {
+        const rows = visibleFindings(), body = element('resultRows');
+        body.replaceChildren();
+        rows.forEach(row => {
+            const tr = document.createElement('tr'), issue = row.status ? `${row.label} (${row.status})` : row.label;
+            [issue,row.url,row.source,row.action].forEach(value => {const td=document.createElement('td');td.textContent=value;tr.appendChild(td)});
+            body.appendChild(tr);
+        });
+        element('emptyResults').hidden = rows.length > 0;
+    };
+    const renderReport = data => {
+        const checked=Number(data.resources_checked ?? data.pages_crawled ?? 0), working=Number(data.working_resources ?? Math.max(0,checked-Number(data.errors_found || 0)));
+        report={id:data.token,url:data.url,hasMore:Boolean(data.has_more),download:data.preview_download,findings:(data.rows || []).map(normalizeFinding)};
+        element('reportToken').value=data.token || '';
+        element('reportUrl').textContent=data.url || '';
+        element('pagesCount').textContent=data.pages_crawled ?? 0;
+        element('resourceCount').textContent=checked;
+        element('successCount').textContent=working;
+        element('issueCount').textContent=report.findings.length;
+        element('coverageNotice').textContent=report.hasMore?'The free scan limit was reached. Additional discovered pages remain unchecked.':'All pages discovered within this crawl were checked. This does not guarantee every page on your website was discovered.';
+        element('fullReportCard').hidden=!report.hasMore;
+        element('recommendation').textContent=report.findings.some(row=>row.priority==='high')?'Start with high-priority server errors and broken links, then verify requests marked for review.':report.findings.length?'Review the findings below. Verify blocked or unconfirmed requests before making changes.':'No HTTP issues were reported. Other performance, usability, or functional problems may still exist.';
+        element('helpHeading').textContent=report.findings.length?'Found problems? Let’s get them fixed.':'Want a deeper website review?';
+        element('helpCopy').textContent=report.findings.length?'You may not need a new website. Targeted repairs can make a meaningful difference.':'Explore performance, usability and conversion opportunities beyond HTTP responses.';
+        const helpUrl=new URL('/contact',window.location.origin);if(report.id)helpUrl.searchParams.set('report_id',report.id);element('helpLink').href=helpUrl.href;
+        renderRows();element('results').hidden=false;if(window.AOS?.refreshHard)window.AOS.refreshHard();element('results').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+    };
+    scanForm.addEventListener('submit', async event => {
+        event.preventDefault();element('scanMessage').textContent='';element('results').hidden=true;element('scanButton').disabled=true;element('progressSection').hidden=false;pollingCanceled=false;updateProgress(0,'Submitting your crawl…');
+        element('progressSection').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});
+        const payload=new FormData(scanForm);payload.append('tool',scanForm.dataset.tool || 'http-errors');
+        try {const started=await post('/business-tools/run',payload);renderReport(await poll(started.job_token));updateProgress(100,'Scan complete.');}
+        catch(error){element('scanMessage').textContent=error.name==='AbortError'?error.message:`Unable to complete the scan: ${error.message}`;}
+        finally{element('scanButton').disabled=false;element('progressSection').hidden=true;}
+    });
+    element('cancelScan').addEventListener('click',()=>{pollingCanceled=true});
+    element('filter').addEventListener('change',renderRows);
+    element('searchResults').addEventListener('input',renderRows);
+    element('downloadCsv').addEventListener('click',()=>{if(report?.download)window.location.assign(report.download)});
+    element('reportForm').addEventListener('submit',async event=>{
+        event.preventDefault();const button=event.submitter;button.disabled=true;element('reportMessage').textContent='';
+        try{const response=await post('/business-tools/unlock',new FormData(event.currentTarget));element('reportMessage').textContent=response.message;button.hidden=true;}
+        catch(error){element('reportMessage').textContent=error.message;}
+        finally{button.disabled=false;}
+    });
+})();
+
+

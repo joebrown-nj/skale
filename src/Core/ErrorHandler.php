@@ -193,7 +193,7 @@ final class ErrorHandler
     {
         $appEnv = strtolower(trim((string) ($_ENV['APP_ENV'] ?? 'prod')));
 
-        return $appEnv === '' || $appEnv === 'prod' || $appEnv === 'production';
+        return $appEnv === '' || $appEnv === 'prod';
     }
 
     private static function formatExceptionDetails(?\Throwable $exception): string

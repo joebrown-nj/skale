@@ -26,6 +26,7 @@ use App\Controllers\MetaDataController;
 use App\Controllers\EmailController;
 use App\Controllers\PortfolioController;
 use App\Controllers\LandingPageController;
+use App\Controllers\BusinessToolsController;
 
 class Routes
 {
@@ -83,6 +84,14 @@ class Routes
         });
 
         $this->router->get('/email-template', array(EmailController::class, 'emailTemplate'));
+
+        $this->router->get('/business-tools', array(BusinessToolsController::class, 'index'));
+        $this->router->get('/business-tools/http-error-checker', array(BusinessToolsController::class, 'httpErrors'));
+        $this->router->get('/business-tools/xml-sitemap-generator', array(BusinessToolsController::class, 'sitemap'));
+        $this->router->post('/business-tools/run', array(BusinessToolsController::class, 'run'));
+        $this->router->post('/business-tools/unlock', array(BusinessToolsController::class, 'unlock'));
+        $this->router->get('/business-tools/status/{token}', array(BusinessToolsController::class, 'status'));
+        $this->router->get('/business-tools/download/{token}', array(BusinessToolsController::class, 'download'));
 
         $this->registerSegmentedGetRoutes('/meta-data', 3, array(MetaDataController::class, 'index'));
 

@@ -35,7 +35,9 @@ class View implements ViewInterface
 
         if ($_ENV['APP_ENV'] === 'prod') {
             $this->smarty->setCaching(Smarty::CACHING_LIFETIME_CURRENT);
-            $this->smarty->setCompileCheck(false);
+            // Deployments update templates independently of the compiled cache.
+            // Keep timestamp checks enabled so production never serves stale markup.
+            $this->smarty->setCompileCheck(true);
         }
 
         $uri = strtok($_SERVER['REQUEST_URI'], '?');
@@ -78,6 +80,9 @@ class View implements ViewInterface
 
     public function render(string $view, array $data = array()): void
     {
+        if (str_starts_with($view, 'inc/business-tools/')) {
+            $this->smarty->setCaching(Smarty::CACHING_OFF);
+        }
         $page = $this->pageContextProvider->resolve($this->uri);
 
         // $this->smarty->clearAllCache();

@@ -29,6 +29,8 @@ final class Environment
 
         // Shared hosting browser requests and cron jobs often can't inject APP_ENV,
         // so we default to production and let .env.local opt local machines into local mode.
+        // `prod` is both Symfony's standard production environment name and
+        // the filename selector for `.env.prod`.
         (new Dotenv())->bootEnv($projectRoot . '/.env', defaultEnv: 'prod');
 
         self::$configurations[$projectRoot] = ConfigurationFactory::fromEnvironment($_ENV, $projectRoot);
