@@ -2,14 +2,19 @@
 
 <link rel="stylesheet" href="{$smarty.ENV.WEB_ROOT}css/business-tools.min.css" data-ajax-managed-stylesheet="true">
 
-{include file="inc/business-tools/inc/nav.tpl"}
 
 <main>
     <section class="hero section-pad">
-        <div class="container text-center" data-aos="fade-up">
+        <div class="container" data-aos="fade-up">
             <div class="eyebrow text-info mb-3">Free business tools</div>
-            <h1 class="text-light display-5 fw-bold">Practical website tools, free to use.</h1>
-            <p class="lead mx-auto">Find broken website resources or create a clean XML sitemap. No account is needed to get started.</p>
+            <h1 class="text-light display-5 fw-bold">Find what's holding your business back.</h1>
+            <p class="text-white lead mx-auto">Discover hidden website problems, identify opportunities to reduce costs, and make smarter technology decisions with our free interactive business tools.</p>
+
+            <div class="hero-points aos-init aos-animate" data-aos="fade-up" data-aos-delay="225">
+                <span class="hero-point">&check; Free to use</span>
+                <span class="hero-point">&check; No account required</span>
+                <span class="hero-point">&check; Actionable insights</span>
+            </div>
         </div>
     </section>
 

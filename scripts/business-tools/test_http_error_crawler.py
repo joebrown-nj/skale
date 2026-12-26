@@ -106,8 +106,30 @@ class HttpErrorCrawlerTest(unittest.TestCase):
         self.assertEqual(1, calls.count("https://example.com/two"))
         self.assertNotIn("https://fonts.googleapis.com", calls)
         self.assertEqual(1, stats["resources_checked"])
+        self.assertEqual(3, stats["pages_attempted"])
+        self.assertEqual(3, stats["pages_inspected"])
+        self.assertEqual(1, stats["confirmed_issues"])
+        self.assertEqual(0, stats["unverified_requests"])
         self.assertEqual(1, len(errors))
         self.assertEqual(3, errors[0]["occurrences"])
+
+    def test_timed_out_page_is_attempted_but_not_inspected(self):
+        with patch.object(
+            http_error_crawler,
+            "safe_get_with_details",
+            side_effect=requests.Timeout("read timed out"),
+        ):
+            visited, errors, remaining, stats = http_error_crawler.crawl(
+                "https://example.com", 3, 1
+            )
+
+        self.assertEqual(1, len(visited))
+        self.assertEqual(0, remaining)
+        self.assertEqual(1, stats["pages_attempted"])
+        self.assertEqual(0, stats["pages_inspected"])
+        self.assertEqual(0, stats["confirmed_issues"])
+        self.assertEqual(1, stats["unverified_requests"])
+        self.assertEqual("Unconfirmed", errors[0]["confidence"])
 
 
 if __name__ == "__main__":

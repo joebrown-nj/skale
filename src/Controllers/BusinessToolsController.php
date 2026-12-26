@@ -47,12 +47,15 @@ final class BusinessToolsController
     {
         $lastRun = (int) ($_SESSION['business_tool_last_run'] ?? 0);
         if ($lastRun > time() - 20) {
-            return JsonResponse::error('Please wait a few seconds before starting another crawl.', 429);
+            $retryAfter = max(1, ($lastRun + 20) - time());
+            return new JsonResponse(array(
+                'error' => 'Please wait a few seconds before starting another crawl.',
+                'retry_after' => $retryAfter,
+            ), 429);
         }
         $_SESSION['business_tool_last_run'] = time();
         try {
             $job = $this->tools->startJob((string) ($_POST['tool'] ?? ''), (string) ($_POST['url'] ?? ''));
-            $_SESSION['business_tool_jobs'][$job['job_token']] = 'preview';
             return JsonResponse::success($job, 202);
         } catch (\InvalidArgumentException $exception) {
             return JsonResponse::error($exception->getMessage());
@@ -117,10 +120,7 @@ final class BusinessToolsController
     {
         header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
         header('Pragma: no-cache');
-        $jobType = $_SESSION['business_tool_jobs'][$token] ?? null;
-        if (!is_string($jobType)) {
-            return JsonResponse::error('Crawl job not found.', 404);
-        }
+        header('X-Robots-Tag: noindex, nofollow');
         $job = $this->tools->advanceJob($token);
         if ($job === null) {
             return JsonResponse::error('Crawl job not found.', 404);
@@ -136,13 +136,13 @@ final class BusinessToolsController
             );
             $_SESSION['business_tool_downloads'][$reportToken] = true;
             $job['result']['preview_download'] = '/business-tools/download/' . $reportToken;
-            unset($_SESSION['business_tool_jobs'][$token]);
         }
         return JsonResponse::success($job);
     }
 
     public function download(string $token): void
     {
+        header('X-Robots-Tag: noindex, nofollow');
         if (($_SESSION['business_tool_downloads'][$token] ?? false) !== true) {
             http_response_code(404);
             return;
@@ -160,9 +160,42 @@ final class BusinessToolsController
 
     private function renderPage(string $view, ?string $tool = null): void
     {
+        $seo = array(
+            'title' => 'Free Business Tools',
+            'description' => 'Use Skale free interactive tools to inspect websites, generate XML sitemaps and estimate automation value.',
+            'canonical' => '/business-tools',
+            'image' => '/images/social-banner-logo.png',
+            'robots' => 'index,follow',
+        );
+        if ($tool === 'http-errors') {
+            $seo = array(
+                'title' => 'Free HTTP Error and Broken Link Checker',
+                'description' => 'Scan a public website for broken links, missing resources and server errors, then download a CSV report.',
+                'canonical' => '/business-tools/http-error-checker',
+                'image' => '/images/social-banner-logo.png',
+                'robots' => 'index,follow',
+            );
+        } elseif ($tool === 'xml-sitemap') {
+            $seo = array(
+                'title' => 'Free XML Sitemap Generator',
+                'description' => 'Discover public website pages and generate a search-engine-ready XML sitemap with Skale free generator.',
+                'canonical' => '/business-tools/xml-sitemap-generator',
+                'image' => '/images/social-banner-logo.png',
+                'robots' => 'index,follow',
+            );
+        } elseif ($tool === 'automation-roi-calculator') {
+            $seo = array(
+                'title' => 'Free Business Automation ROI Calculator',
+                'description' => 'Estimate annual hours recovered, labor value, first-year ROI and payback for a repetitive business workflow.',
+                'canonical' => '/business-tools/automation-roi-calculator',
+                'image' => '/images/social-banner-logo.png',
+                'robots' => 'index,follow',
+            );
+        }
         $this->view->render($view, array(
             'tool' => $tool,
             'previewLimit' => $this->tools->previewLimit(),
+            'seo' => $seo,
         ));
     }
 }

@@ -28,12 +28,17 @@ final class BusinessToolService
         }
         $url = $this->normalizeAndValidateUrl($url);
         if ($this->apiUrl() !== '') {
-            return $this->apiJson('POST', '/jobs', array(
+            $job = $this->apiJson('POST', '/jobs', array(
                 'tool' => $tool,
                 'url' => $url,
                 'limit' => $full ? $this->fullLimit() : $this->previewLimit(),
                 'workers' => $this->limitFromEnvironment('BUSINESS_TOOLS_HTTP_WORKERS', 8, 1, 20),
             ));
+            $jobToken = (string) ($job['job_token'] ?? '');
+            if (preg_match('/^[a-f0-9]{48}$/', $jobToken)) {
+                $this->createLocalFallbackJob($jobToken, $tool, $url, $full);
+            }
+            return $job;
         }
         $this->purgeExpiredJobs();
         $jobToken = bin2hex(random_bytes(24));
@@ -52,6 +57,7 @@ final class BusinessToolService
                 'queue' => array($url),
                 'visited' => array(),
                 'checked' => array(),
+                'inspected' => array(),
                 'rows' => array(),
                 'limit' => $full ? $this->fullLimit() : $this->previewLimit(),
                 'report_token' => bin2hex(random_bytes(24)),
@@ -63,9 +69,12 @@ final class BusinessToolService
     public function advanceJob(string $jobToken): ?array
     {
         if ($this->apiUrl() !== '') {
-            return $this->job($jobToken);
+            $apiJob = $this->job($jobToken);
+            if ($apiJob !== null) {
+                return $apiJob;
+            }
         }
-        $job = $this->job($jobToken);
+        $job = $this->localJob($jobToken);
         if ($job === null || ($job['status'] ?? '') !== 'running' || !is_array($job['state'] ?? null)) {
             return $job;
         }
@@ -92,6 +101,7 @@ final class BusinessToolService
                 $state['rows'][] = array('url' => $currentUrl, 'status' => $response['status'], 'type' => 'PAGE', 'found_on' => $currentUrl);
             }
         } elseif (str_contains(strtolower($response['content_type']), 'text/html')) {
+            $state['inspected'][] = $currentUrl;
             if ($job['tool'] === 'xml-sitemap') {
                 $state['rows'][] = array('url' => $currentUrl, 'last_modified' => $response['last_modified']);
             }
@@ -363,13 +373,20 @@ final class BusinessToolService
     private function normalizeAndValidateUrl(string $url): string
     {
         $url = trim($url);
-        if (!str_contains($url, '://')) {
-            $url = 'https://' . $url;
+        if (!preg_match('~^[a-z][a-z0-9+.-]*://~i', $url)) {
+            $url = str_starts_with($url, '//') ? 'https:' . $url : 'https://' . $url;
         }
         $parts = parse_url($url);
-        if (!is_array($parts) || !in_array($parts['scheme'] ?? '', array('http', 'https'), true)
+        if (filter_var($url, FILTER_VALIDATE_URL) === false
+            || !is_array($parts) || !in_array(strtolower($parts['scheme'] ?? ''), array('http', 'https'), true)
             || empty($parts['host']) || isset($parts['user']) || isset($parts['pass'])) {
             throw new \InvalidArgumentException('Enter a valid public website URL.');
+        }
+        $addresses = gethostbynamel($parts['host']);
+        if (!$addresses || array_filter($addresses, static fn(string $address): bool =>
+            filter_var($address, FILTER_VALIDATE_IP, FILTER_FLAG_GLOBAL_RANGE) === false
+        ) !== array()) {
+            throw new \InvalidArgumentException('Enter a website URL that resolves to a public IP address.');
         }
         return $url;
     }
@@ -404,6 +421,43 @@ final class BusinessToolService
     private function jobsDirectory(): string
     {
         return dirname(__DIR__, 3) . '/var/business-tool-jobs';
+    }
+
+    private function createLocalFallbackJob(string $jobToken, string $tool, string $url, bool $full): void
+    {
+        $this->purgeExpiredJobs();
+        $directory = $this->jobsDirectory() . '/' . $jobToken;
+        if (!mkdir($directory, 0700, true) && !is_dir($directory)) {
+            return;
+        }
+        $this->writeJob($jobToken, array(
+            'status' => 'running',
+            'message' => 'Starting the crawler…',
+            'tool' => $tool,
+            'url' => $url,
+            'full' => $full,
+            'created_at' => time(),
+            'state' => array(
+                'queue' => array($url),
+                'visited' => array(),
+                'checked' => array(),
+                'inspected' => array(),
+                'rows' => array(),
+                'limit' => $full ? $this->fullLimit() : $this->previewLimit(),
+                'report_token' => bin2hex(random_bytes(24)),
+            ),
+        ));
+    }
+
+    private function localJob(string $jobToken): ?array
+    {
+        if (!preg_match('/^[a-f0-9]{48}$/', $jobToken)) {
+            return null;
+        }
+        $file = $this->jobsDirectory() . '/' . $jobToken . '/job.json';
+        clearstatcache(true, $file);
+        $job = is_file($file) ? json_decode((string) file_get_contents($file), true) : null;
+        return is_array($job) ? $job : null;
     }
 
     private function completePortableJob(string $jobToken, array $job, array $state, array $queue, array $visited): array
@@ -446,8 +500,12 @@ final class BusinessToolService
         }
         $result = array(
             'pages_crawled' => count($visited),
+            'pages_attempted' => count($visited),
+            'pages_inspected' => count(array_unique((array) ($state['inspected'] ?? array()))),
             'pages_in_sitemap' => $job['tool'] === 'xml-sitemap' ? count($rows) : null,
             'errors_found' => $job['tool'] === 'http-errors' ? count($rows) : 0,
+            'confirmed_issues' => $job['tool'] === 'http-errors' ? count(array_filter($rows, static fn(array $row): bool => (int) ($row['status'] ?? 0) >= 400 && !in_array((int) $row['status'], array(401, 403, 429), true))) : 0,
+            'unverified_requests' => $job['tool'] === 'http-errors' ? count(array_filter($rows, static fn(array $row): bool => (int) ($row['status'] ?? 0) === 0 || in_array((int) $row['status'], array(401, 403, 429), true))) : 0,
             'has_more' => $queue !== array(),
             'rows' => $rows,
             'token' => $token,
@@ -564,6 +622,9 @@ final class BusinessToolService
 
     private function extractPortableLinks(string $pageUrl, string $html): array
     {
+        if (trim($html) === '') {
+            return array('pages' => array(), 'resources' => array());
+        }
         $document = new \DOMDocument();
         @$document->loadHTML($html, LIBXML_NONET | LIBXML_NOWARNING | LIBXML_NOERROR);
         $pageHost = preg_replace('/^www\./', '', strtolower((string) parse_url($pageUrl, PHP_URL_HOST)));

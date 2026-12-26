@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+Disallow: /business-tools/status/
+Disallow: /business-tools/download/
+Disallow: /business-tools/run
+Disallow: /business-tools/unlock
+
+Sitemap: https://skaleup.it.com/sitemap.xml

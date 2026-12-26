@@ -186,4 +186,13 @@ class SiteDataCache
 
         return $this->hiddenLinks;
     }
+
+    public function getSubnavigation(string $section, string $currentPath): array
+    {
+        if ($section === '') {
+            return array();
+        }
+
+        return $this->navModel->getSubnavigation($this->getHiddenLinks(), $section, $currentPath);
+    }
 }

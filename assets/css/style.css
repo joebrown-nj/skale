@@ -472,6 +472,24 @@ a:hover {
 	}
 }
 
+.hero-points {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .7rem;
+    margin-top: 2rem;
+}
+
+.hero-point {
+    display: inline-flex;
+    padding: .6rem .85rem;
+    border: 1px solid rgba(255, 255, 255, .14);
+    border-radius: 999px;
+    background: rgba(255, 255, 255, .055);
+    color: rgba(255, 255, 255, .9);
+    font-size: .9rem;
+    font-weight: 650;
+}
+
 .portfolio-items {
 	cursor: pointer;
 	overflow: hidden

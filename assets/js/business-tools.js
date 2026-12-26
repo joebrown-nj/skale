@@ -157,7 +157,41 @@
 // });
 
 
+const createResponseError = (response, payload) => {
+    const message = Array.isArray(payload.error)
+        ? payload.error.join(' ')
+        : (payload.error || 'Something went wrong.');
+    const error = new Error(message);
+    error.status = response.status;
+    error.retryAfter = Number(payload.retry_after || 0);
+    return error;
+};
 
+const showCrawlRateLimitCountdown = (element, error, button) => {
+    if (error.status !== 429 && error.retryAfter <= 0) return false;
+
+    let remaining = Math.max(1, Math.ceil(error.retryAfter || 20));
+    if (element._crawlCountdownTimer) clearInterval(element._crawlCountdownTimer);
+    if (button) button.disabled = true;
+
+    const render = () => {
+        if (remaining <= 0) {
+            element.textContent = 'Another crawl can be requested now.';
+            if (button) button.disabled = false;
+            clearInterval(element._crawlCountdownTimer);
+            element._crawlCountdownTimer = null;
+            return;
+        }
+        element.textContent = `Please wait ${remaining} second${remaining === 1 ? '' : 's'} before starting another crawl.`;
+    };
+
+    render();
+    element._crawlCountdownTimer = setInterval(() => {
+        remaining -= 1;
+        render();
+    }, 1000);
+    return true;
+};
 
 (() => {
     const workspace = document.querySelector('[data-business-tool]');
@@ -179,7 +213,7 @@
         }catch(error){
             throw new Error(`The server returned an unreadable response (${response.status}).`)
         } 
-        if(!response.ok||data.error) throw new Error(Array.isArray(data.error)?data.error.join(' '):(data.error||'Something went wrong.')); 
+        if(!response.ok||data.error) throw createResponseError(response, data);
         return data.success; 
     };
     const post = (url,body) => fetch(url,{
@@ -287,9 +321,9 @@
             const completed = await poll(started.job_token);
             renderPreview(completed.result);
         }catch(error){
-            showStatus(error.message,true)
+            if (!showCrawlRateLimitCountdown(status, error, button)) showStatus(error.message,true);
         }finally{
-            button.disabled = false;
+            if (!status._crawlCountdownTimer) button.disabled = false;
         }
     });
     unlockForm.addEventListener('submit',async event=>{
@@ -314,9 +348,10 @@
 
 // Sitemap generator integration using the same asynchronous job flow as the
 // HTTP error checker, with sitemap-specific progress and result rendering.
-(() => {
+const initializeSitemapScanner = () => {
     const form = document.querySelector('#sitemapScanForm');
-    if (!form) return;
+    if (!form || form.dataset.scannerInitialized === 'true') return;
+    form.dataset.scannerInitialized = 'true';
     const element = id => document.getElementById(id);
     const wait = milliseconds => new Promise(resolve => setTimeout(resolve, milliseconds));
     let canceled = false;
@@ -325,7 +360,7 @@
         let payload;
         try { payload = await response.json(); }
         catch { throw new Error(`The server returned an unreadable response (${response.status}).`); }
-        if (!response.ok || payload.error) throw new Error(Array.isArray(payload.error) ? payload.error.join(' ') : payload.error || 'Something went wrong.');
+        if (!response.ok || payload.error) throw createResponseError(response, payload);
         return payload.success;
     };
     const post = (url, body) => fetch(url, {method:'POST',body,headers:{Accept:'application/json','X-Requested-With':'XMLHttpRequest'}}).then(readResponse);
@@ -372,12 +407,29 @@
         element('sitemapResults').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});
     };
     form.addEventListener('submit',async event=>{
-        event.preventDefault();element('sitemapScanMessage').textContent='';element('sitemapResults').hidden=true;element('sitemapScanButton').disabled=true;element('sitemapProgressSection').hidden=false;canceled=false;updateProgress(0,'Submitting your sitemap scan…');
-        element('sitemapProgressSection').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});
+        event.preventDefault();
+        element('sitemapScanMessage').textContent='';
+        element('sitemapResults').hidden=true;
+        element('sitemapScanButton').disabled=true;
+        element('sitemapProgressSection').hidden=false;
+        canceled=false;
+        updateProgress(0,'Submitting your sitemap scan…');
+        element('sitemapProgressSection').scrollIntoView({
+            behavior:matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+            block:'start'
+        });
         const payload=new FormData(form);payload.append('tool',form.dataset.tool || 'xml-sitemap');
         try{const started=await post('/business-tools/run',payload);render(await poll(started.job_token));updateProgress(100,'Sitemap scan complete.');}
-        catch(error){element('sitemapScanMessage').textContent=error.name==='AbortError'?error.message:`Unable to complete the sitemap scan: ${error.message}`;}
-        finally{element('sitemapScanButton').disabled=false;element('sitemapProgressSection').hidden=true;}
+        catch(error){
+            const message=element('sitemapScanMessage');
+            const button=element('sitemapScanButton');
+            if (!showCrawlRateLimitCountdown(message,error,button)) message.textContent=error.name==='AbortError'?error.message:`Unable to complete the sitemap scan: ${error.message}`;
+        }
+        finally{
+            const message=element('sitemapScanMessage');
+            if (!message._crawlCountdownTimer) element('sitemapScanButton').disabled=false;
+            element('sitemapProgressSection').hidden=true;
+        }
     });
     element('sitemapCancelScan').addEventListener('click',()=>{canceled=true});
     element('sitemapReportForm').addEventListener('submit',async event=>{
@@ -386,13 +438,17 @@
         catch(error){element('sitemapReportMessage').textContent=error.message;}
         finally{button.disabled=false;}
     });
-})();
+};
+
+initializeSitemapScanner();
+window.addEventListener('skale:page-view', initializeSitemapScanner);
 
 // Integration for the redesigned template. The commented reference implementation
 // above is intentionally retained for comparison and future reuse.
-(() => {
+const initializeHttpErrorScanner = () => {
     const scanForm = document.querySelector('#scanForm');
-    if (!scanForm) return;
+    if (!scanForm || scanForm.dataset.scannerInitialized === 'true') return;
+    scanForm.dataset.scannerInitialized = 'true';
     const element = id => document.getElementById(id);
     const wait = milliseconds => new Promise(resolve => setTimeout(resolve, milliseconds));
     let report = null;
@@ -402,7 +458,7 @@
         let payload;
         try { payload = await response.json(); }
         catch { throw new Error(`The server returned an unreadable response (${response.status}).`); }
-        if (!response.ok || payload.error) throw new Error(Array.isArray(payload.error) ? payload.error.join(' ') : payload.error || 'Something went wrong.');
+        if (!response.ok || payload.error) throw createResponseError(response, payload);
         return payload.success;
     };
     const post = (url, body) => fetch(url, {method:'POST', body, headers:{Accept:'application/json','X-Requested-With':'XMLHttpRequest'}}).then(readResponse);
@@ -455,31 +511,78 @@
         element('emptyResults').hidden = rows.length > 0;
     };
     const renderReport = data => {
-        const checked=Number(data.resources_checked ?? data.pages_crawled ?? 0), working=Number(data.working_resources ?? Math.max(0,checked-Number(data.errors_found || 0)));
+        const attempted=Number(data.pages_attempted ?? data.pages_crawled ?? 0);
+        const failedPages=(data.rows || []).filter(row=>row.type==='PAGE' && (Number(row.status || 0) === 0 || Number(row.status) >= 300)).length;
+        const inspected=Number(data.pages_inspected ?? Math.max(0,attempted-failedPages));
+        const findings=(data.rows || []).map(normalizeFinding);
+        const confirmed=Number(data.confirmed_issues ?? (data.rows || []).filter(row=>row.confidence==='Confirmed').length);
+        const unverified=Number(data.unverified_requests ?? Math.max(0,findings.length-confirmed));
         report={id:data.token,url:data.url,hasMore:Boolean(data.has_more),download:data.preview_download,findings:(data.rows || []).map(normalizeFinding)};
         element('reportToken').value=data.token || '';
         element('reportUrl').textContent=data.url || '';
-        element('pagesCount').textContent=data.pages_crawled ?? 0;
-        element('resourceCount').textContent=checked;
-        element('successCount').textContent=working;
-        element('issueCount').textContent=report.findings.length;
-        element('coverageNotice').textContent=report.hasMore?'The free scan limit was reached. Additional discovered pages remain unchecked.':'All pages discovered within this crawl were checked. This does not guarantee every page on your website was discovered.';
+        element('pagesCount').textContent=attempted;
+        element('resourceCount').textContent=inspected;
+        element('successCount').textContent=confirmed;
+        element('issueCount').textContent=unverified;
+        const inconclusive=attempted > 0 && inspected === 0;
+        const timedOut=(data.rows || []).some(row=>/timed?\s*out|timeout/i.test(`${row.error || ''} ${row.issue_category || ''}`));
+        element('reportHeading').textContent=inconclusive?'We couldn’t fully inspect your website.':'Your website error report';
+        element('coverageNotice').textContent=inconclusive
+            ? `${timedOut?'The website did not respond before the request timed out.':'The website did not return a response the scanner could inspect.'} This doesn’t necessarily mean your website is broken. Temporary network issues, hosting restrictions, or crawler access can prevent an inspection.`
+            : report.hasMore?'The free scan limit was reached. Additional discovered pages remain unchecked.':'All discovered pages were attempted, and the successfully inspected total is shown below. This does not guarantee every page on your website was discovered.';
         element('fullReportCard').hidden=!report.hasMore;
-        element('recommendation').textContent=report.findings.some(row=>row.priority==='high')?'Start with high-priority server errors and broken links, then verify requests marked for review.':report.findings.length?'Review the findings below. Verify blocked or unconfirmed requests before making changes.':'No HTTP issues were reported. Other performance, usability, or functional problems may still exist.';
-        element('helpHeading').textContent=report.findings.length?'Found problems? Let’s get them fixed.':'Want a deeper website review?';
-        element('helpCopy').textContent=report.findings.length?'You may not need a new website. Targeted repairs can make a meaningful difference.':'Explore performance, usability and conversion opportunities beyond HTTP responses.';
+        element('tryAgain').hidden=!inconclusive;
+        element('recommendationHeading').textContent=inconclusive?'What should you do next?':'What should you fix first?';
+        element('recommendation').textContent=inconclusive?'Try again. If the problem continues, check whether your hosting or security tools restrict automated crawlers.':report.findings.some(row=>row.priority==='high')?'Start with high-priority server errors and broken links, then verify requests marked for review.':report.findings.length?'Review the findings below. Verify blocked or unconfirmed requests before making changes.':'No HTTP issues were reported. Other performance, usability, or functional problems may still exist.';
+        const helpCtaText=report.hasMore
+            ?'Get My Complete Website Report'
+            :inconclusive||unverified>0&&confirmed===0
+                ?'Help Me Diagnose My Website'
+                :confirmed>0
+                    ?'Help Me Fix These Issues'
+                    :'Explore Other Website Improvements';
+        element('helpHeading').textContent=report.hasMore
+            ?'Want the complete picture?'
+            :inconclusive||unverified>0&&confirmed===0
+                ?'Need help diagnosing this problem?'
+                :confirmed>0
+                    ?'Found problems? Let’s get them fixed.'
+                    :'Want a deeper website review?';
+        element('helpCopy').textContent=report.hasMore
+            ?'Request a complete crawl and detailed findings for the rest of your website.'
+            :inconclusive
+                ?'Skale can help determine whether crawler access, hosting, or a temporary network issue prevented the inspection.'
+                :confirmed>0
+                    ?'You may not need a new website. Targeted repairs can make a meaningful difference.'
+                    :unverified>0
+                        ?'Some requests could not be confirmed. Skale can help verify what happened and whether action is needed.'
+                        :'Explore performance, usability and conversion opportunities beyond HTTP responses.';
         const helpUrl=new URL('/contact',window.location.origin);if(report.id)helpUrl.searchParams.set('report_id',report.id);element('helpLink').href=helpUrl.href;
+        element('helpLink').textContent=helpCtaText;
+        element('helpLink').setAttribute('aria-label',helpCtaText);
         renderRows();element('results').hidden=false;if(window.AOS?.refreshHard)window.AOS.refreshHard();element('results').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
     };
     scanForm.addEventListener('submit', async event => {
-        event.preventDefault();element('scanMessage').textContent='';element('results').hidden=true;element('scanButton').disabled=true;element('progressSection').hidden=false;pollingCanceled=false;updateProgress(0,'Submitting your crawl…');
+        event.preventDefault();element('scanMessage').textContent='';element('scanFailureCta').hidden=true;element('results').hidden=true;element('scanButton').disabled=true;element('progressSection').hidden=false;pollingCanceled=false;updateProgress(0,'Submitting your crawl…');
         element('progressSection').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});
         const payload=new FormData(scanForm);payload.append('tool',scanForm.dataset.tool || 'http-errors');
         try {const started=await post('/business-tools/run',payload);renderReport(await poll(started.job_token));updateProgress(100,'Scan complete.');}
-        catch(error){element('scanMessage').textContent=error.name==='AbortError'?error.message:`Unable to complete the scan: ${error.message}`;}
-        finally{element('scanButton').disabled=false;element('progressSection').hidden=true;}
+        catch(error){
+            const message=element('scanMessage');
+            const button=element('scanButton');
+            if (!showCrawlRateLimitCountdown(message,error,button)) {
+                message.textContent=error.name==='AbortError'?error.message:`Unable to complete the scan: ${error.message}`;
+                if (error.name !== 'AbortError') element('scanFailureCta').hidden=false;
+            }
+        }
+        finally{
+            const message=element('scanMessage');
+            if (!message._crawlCountdownTimer) element('scanButton').disabled=false;
+            element('progressSection').hidden=true;
+        }
     });
     element('cancelScan').addEventListener('click',()=>{pollingCanceled=true});
+    element('tryAgain').addEventListener('click',()=>{scanForm.scrollIntoView({behavior:'smooth',block:'center'});element('website').focus()});
     element('filter').addEventListener('change',renderRows);
     element('searchResults').addEventListener('input',renderRows);
     element('downloadCsv').addEventListener('click',()=>{if(report?.download)window.location.assign(report.download)});
@@ -489,7 +592,10 @@
         catch(error){element('reportMessage').textContent=error.message;}
         finally{button.disabled=false;}
     });
-})();
+};
+
+initializeHttpErrorScanner();
+window.addEventListener('skale:page-view', initializeHttpErrorScanner);
 
 /* ROI calculator */
 const initializeRoiCalculator = () => {

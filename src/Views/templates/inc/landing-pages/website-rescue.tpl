@@ -124,6 +124,20 @@
     </div>
 </section>
 
+<section class="py-4 bg-white border-bottom">
+    <div class="container">
+        <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3">
+            <div>
+                <strong class="d-block">Start with a free website HTTP check</strong>
+                <span class="text-secondary">Find broken links, missing resources and server errors before your rescue plan.</span>
+            </div>
+            <a class="btn btn-rescue flex-shrink-0" href="/business-tools/http-error-checker">
+                Run the HTTP Error Checker
+            </a>
+        </div>
+    </div>
+</section>
+
 <!-- PROBLEM -->
 <section class="section-padding">
     <div class="container">

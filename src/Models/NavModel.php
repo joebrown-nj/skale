@@ -87,6 +87,38 @@ class NavModel
         return $navItems;
     }
 
+    public function getSubnavigation(array $items, string $section, string $currentPath): array
+    {
+        $parentIds = array();
+        foreach ($items as $item) {
+            if (trim((string) parse_url($item['url'], PHP_URL_PATH), '/') === $section) {
+                $parentIds[$item['id']] = true;
+            }
+        }
+
+        $children = array();
+        foreach ($items as $item) {
+            if (!isset($parentIds[$item['parentId']])) {
+                continue;
+            }
+
+            $url = trim($item['url']);
+            if ($url === '' || preg_match('~^(?:[a-z][a-z0-9+.-]*:|//|\\\\)~i', $url)) {
+                continue;
+            }
+
+            $item['url'] = '/' . ltrim($url, '/');
+            $item['isCurrent'] = trim((string) parse_url($url, PHP_URL_PATH), '/') === $currentPath;
+            $children[] = $item;
+        }
+
+        usort($children, static fn(array $a, array $b): int =>
+            [$a['listingOrder'], $a['id']] <=> [$b['listingOrder'], $b['id']]
+        );
+
+        return $children;
+    }
+
     private function buildNavTree(int $parentId, array $itemsByParent): array
     {
         $navItems = $itemsByParent[$parentId] ?? array();

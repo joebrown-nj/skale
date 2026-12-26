@@ -60,6 +60,18 @@
 
 <link rel="stylesheet" href="{$smarty.ENV.WEB_ROOT}css/service-detail.min.css" data-ajax-managed-stylesheet="true" />
 
+<nav aria-label="Breadcrumb" class="bg-white border-bottom">
+    <div class="container py-2">
+        <ol class="breadcrumb mb-0 small" itemscope itemtype="https://schema.org/BreadcrumbList">
+            <li class="breadcrumb-item" itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem"><a itemprop="item" href="{$smarty.ENV.SITE_URL}"><span itemprop="name">Home</span></a><meta itemprop="position" content="1"></li>
+            <li class="breadcrumb-item" itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem"><a itemprop="item" href="{$smarty.ENV.SITE_URL}/{$smarty.ENV.URL_SERVICES_SOLUTIONS}"><span itemprop="name">Solutions</span></a><meta itemprop="position" content="2"></li>
+            {if $content}
+                <li class="breadcrumb-item active" aria-current="page" itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem"><span itemprop="name">{$content.hero.title|escape:'html'}</span><meta itemprop="position" content="3"></li>
+            {/if}
+        </ol>
+    </div>
+</nav>
+
 {if $content}
     <!-- ============================ SPECIFIC PROBLEM ============================ -->
     <header class="hero hero-gradient-02">
@@ -412,6 +424,25 @@
                 </div>
             </div>
         </section>
+
+        {if $p2 == 'automation-and-software' || $p2 == 'workflow-automation' || $p2 == 'internal-business-tools' || $p2 == 'system-integrations'}
+            <section class="section-space bg-light">
+                <div class="container">
+                    <div class="card border-0 shadow-sm p-4 p-lg-5">
+                        <div class="row align-items-center g-4">
+                            <div class="col-lg-8">
+                                <div class="section-eyebrow">Plan the investment</div>
+                                <h2 class="h3 fw-bold">Estimate the return from automating a repetitive workflow</h2>
+                                <p class="mb-0 text-secondary">Use our free calculator to model recovered time, labor value, implementation costs and payback.</p>
+                            </div>
+                            <div class="col-lg-4 text-lg-end">
+                                <a class="btn btn-primary" href="/business-tools/automation-roi-calculator">Open the Automation ROI Calculator</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        {/if}
     </main>
 
     {elseif $data.serviceDetail && $data.serviceDetail->content != ''}

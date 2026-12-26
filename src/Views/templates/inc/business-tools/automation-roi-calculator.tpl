@@ -2,16 +2,16 @@
 
 <link rel="stylesheet" href="{$smarty.ENV.WEB_ROOT}css/business-tools.min.css" data-ajax-managed-stylesheet="true">
 
-{include file="inc/business-tools/inc/nav.tpl"}
 
 <main>
+    {include file="inc/layout/tool-breadcrumb.tpl" breadcrumbTitle="Automation ROI Calculator"}
     <section class="hero py-5">
         <div class="container py-lg-4">
             <div class="row align-items-center g-4">
                 <div class="col-lg-8" data-aos="fade-up">
                     <p class="eyebrow text-info mb-3">Free business tools / Automation</p>
                     <h1 class="text-light display-5 fw-bold">How much is manual work costing your business?</h1>
-                    <p class="lead mb-3">Use our free Business Automation ROI Calculator to estimate how much time and money you could recover by automating repetitive tasks.</p>
+                    <p class="text-white lead mb-3">Use our free Business Automation ROI Calculator to estimate how much time and money you could recover by automating repetitive tasks.</p>
                     <div class="d-flex flex-wrap gap-3 small"><span><i class="bi bi-check-circle me-1"></i>Free to use</span><span><i class="bi bi-check-circle me-1"></i>No account required</span><span><i class="bi bi-check-circle me-1"></i>Instant results</span></div>
                 </div>
                 <div class="col-lg-4" data-aos="fade-up">

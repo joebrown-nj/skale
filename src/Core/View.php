@@ -87,6 +87,7 @@ class View implements ViewInterface
 
         // $this->smarty->clearAllCache();
         $this->smarty->assign($this->siteDataCache->getSharedData());
+        $this->smarty->assign('subnavigation', $this->siteDataCache->getSubnavigation($this->p1, $this->uri));
         $this->smarty->assign('page', $page);
         $this->smarty->assign('data', $data);
         $this->smarty->assign('content', $this->templateContent->get($view, $this->p2));

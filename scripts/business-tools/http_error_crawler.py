@@ -176,6 +176,7 @@ def crawl(start_url, max_pages, workers, progress_file=None):
     finding_by_resource = {}
     failed_resource_checks = 0
     resources_checked = 0
+    pages_inspected = 0
     started = time.perf_counter()
     with ThreadPoolExecutor(max_workers=workers) as executor:
         while queue and len(visited) < max_pages:
@@ -199,6 +200,7 @@ def crawl(start_url, max_pages, workers, progress_file=None):
                                           round((time.perf_counter() - page_started) * 1000)))
                     response.close()
                     continue
+                pages_inspected += 1
                 if "text/html" not in response.headers.get("Content-Type", ""):
                     response.close()
                     continue
@@ -267,8 +269,12 @@ def crawl(start_url, max_pages, workers, progress_file=None):
         "current_url": "", "elapsed_seconds": round(time.perf_counter() - started, 1),
     })
     stats = {
+        "pages_attempted": len(visited),
+        "pages_inspected": pages_inspected,
         "resources_checked": resources_checked,
         "working_resources": max(0, resources_checked - failed_resource_checks),
+        "confirmed_issues": sum(row["confidence"] == "Confirmed" for row in errors),
+        "unverified_requests": sum(row["confidence"] != "Confirmed" for row in errors),
     }
     return visited, errors, len(queue), stats
 
