@@ -815,7 +815,7 @@ function ajaxGetPageMetaData(slug, onComplete = null) {
             $('meta[property="og:description"]').attr('content', json.description);
             $('meta[property="og:type"]').attr('content', window.location.href.includes('/blog/') ? 'article' : 'website');
             $('meta[property="og:title"]').attr('content', json.title);
-            $('meta[property="og:URL"]').attr('content', window.location.href);
+            $('meta[property="og:url"]').attr('content', window.location.href);
             finish(json);
         },
         error() {
