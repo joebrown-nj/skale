@@ -1,7 +1,7 @@
 <section class="section-pad soft">
     <div class="container">
         <div class="eyebrow text-primary">More free business tools</div>
-        <h2 class="fw-bold mb-4">Keep improving your website.</h2>
+        <h2 class="fw-bold mb-4">What would you like to improve?</h2>
         <div class="row g-4">
             <div class="col-md-4" data-aos="fade-up" data-aos-delay="100">
                 <div class="card h-100 p-4">

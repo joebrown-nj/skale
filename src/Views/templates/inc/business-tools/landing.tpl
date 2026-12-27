@@ -18,30 +18,23 @@
         </div>
     </section>
 
-    {* <section class="section-pad soft">
-    <div class="container">
-    <div class="row g-4">
-    <div class="col-md-6" data-aos="fade-up">
-    <div class="card h-100 p-4">
-    <i class="bi bi-exclamation-octagon feature-icon"></i>
-    <h2 class="h3 mt-3">HTTP Error Checker</h2>
-    <p>Scan up to {$data.previewLimit} pages for broken links, missing resources, access restrictions and server errors.</p>
-    <a class="mbtn mt-auto stretched-link" href="/business-tools/http-error-checker">Check a website <i class="bi bi-arrow-right"></i></a>
-    </div>
-    </div>
-    <div class="col-md-6" data-aos="fade-up" data-aos-delay="100">
-    <div class="card h-100 p-4">
-    <i class="bi bi-diagram-3 feature-icon"></i>
-    <h2 class="h3 mt-3">XML Sitemap Generator</h2>
-    <p>Discover public pages, preview the results and download a search-engine-ready XML sitemap.</p>
-    <a class="mbtn mt-auto stretched-link" href="/business-tools/xml-sitemap-generator">Build a sitemap <i class="bi bi-arrow-right"></i></a>
-    </div>
-    </div>
-    </div>
-    </div>
-    </section> *}
-
     {include file="inc/business-tools/inc/explore-more-tools.tpl"}
+
+    <section class="section-pad">
+        <div class="container">
+            <div class="row g-5">
+                <div class="col-lg-5" data-aos="fade-up">
+                    <div class="eyebrow text-primary">Discover hidden issues</div>
+                    <h2 class="fw-bold">Technology problems aren't always obvious.</h2>
+                </div>
+
+                <div class="col-lg-7" data-aos="fade-up">
+                    <p>We built these free tools to help businesses uncover issues, identify opportunities and make better-informed decisions about their technology. Whether you fix the problems yourself or need a little help, understanding them is the first step.</p>
+                    <a href="{$smarty.ENV.SITE_URL}business-tools/automation-roi-calculator"  aria-label="Automation ROI Calculator" class="mbtn btn btn-outline-primary">Try it yourself</a>
+                </div>
+            </div>
+        </div>
+    </section>
 </main>
 
 {include file="inc/layout/footer.tpl"}

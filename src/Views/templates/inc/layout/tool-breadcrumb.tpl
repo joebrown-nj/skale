@@ -8,7 +8,7 @@
                 <meta itemprop="position" content="1">
             </li>
             <li class="breadcrumb-item" itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
-                <a class="mbtn" aria-label="Breadcrumb Business Tools on business tools page" itemprop="item" href="{$smarty.ENV.SITE_URL}/business-tools">
+                <a class="mbtn" aria-label="Breadcrumb Business Tools on business tools page" itemprop="item" href="{$smarty.ENV.SITE_URL}business-tools">
                     <span itemprop="name">Business Tools</span>
                 </a>
                 <meta itemprop="position" content="2">
