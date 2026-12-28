@@ -109,9 +109,14 @@ class Routes
         $requestPath = rtrim($requestPath, '/') ?: '/';
         $requestBlocklistService = $this->container->get(RequestBlocklistService::class);
         $trafficAccessService = $this->container->get(TrafficAccessService::class);
+        $restrictionDetails = $requestPath !== self::REGION_RESTRICTION_PATH
+            ? $trafficAccessService->getRestrictionDetails($_SERVER)
+            : null;
 
-        $this->respond(function () use ($requestPath, $requestBlocklistService, $trafficAccessService): void {
-            if ($requestPath !== self::REGION_RESTRICTION_PATH && $trafficAccessService->shouldBlock($_SERVER)) {
+        $this->respond(function () use ($requestPath, $requestBlocklistService, $restrictionDetails): void {
+            if ($restrictionDetails !== null) {
+                $this->logRegionRestriction($restrictionDetails);
+
                 if ($this->isPageRequestMethod() && ! $this->expectsJsonResponse()) {
                     header('Location: ' . self::REGION_RESTRICTION_PATH, true, 302);
                     return;
@@ -186,6 +191,45 @@ class Routes
         }
 
         return $this->pageContextProvider->resolve($normalizedPath) !== null;
+    }
+
+    /** @param array{country_code: string} $restrictionDetails */
+    private function logRegionRestriction(array $restrictionDetails): void
+    {
+        $request = Request::fromGlobals();
+        $server = $request->server();
+        $requestUri = trim((string) ($_SERVER['REQUEST_URI'] ?? '/'));
+        $entry = array(
+            'timestamp' => gmdate('c'),
+            'event' => 'region_restriction_redirect',
+            'country_code' => $restrictionDetails['country_code'],
+            'ip' => $request->clientIp(),
+            'method' => strtoupper((string) ($_SERVER['REQUEST_METHOD'] ?? 'GET')),
+            'path' => parse_url($requestUri, PHP_URL_PATH) ?: '/',
+            'query_string' => trim((string) ($_SERVER['QUERY_STRING'] ?? '')),
+            'host' => trim((string) ($server['HTTP_HOST'] ?? '')),
+            'referer' => trim((string) ($server['HTTP_REFERER'] ?? '')),
+            'user_agent' => trim((string) ($server['HTTP_USER_AGENT'] ?? '')),
+            'accept' => trim((string) ($server['HTTP_ACCEPT'] ?? '')),
+        );
+
+        $logDirectory = dirname(__DIR__, 2) . DIRECTORY_SEPARATOR . 'logs';
+        $logPath = $logDirectory . DIRECTORY_SEPARATOR . 'region-restrictions.log';
+
+        if (! is_dir($logDirectory) && ! @mkdir($logDirectory, 0775, true) && ! is_dir($logDirectory)) {
+            error_log('[region-restriction] Unable to create log directory: ' . $logDirectory);
+            return;
+        }
+
+        $line = json_encode($entry, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+        if ($line === false) {
+            error_log('[region-restriction] Unable to encode restriction log entry');
+            return;
+        }
+
+        if (@file_put_contents($logPath, $line . PHP_EOL, FILE_APPEND | LOCK_EX) === false) {
+            error_log('[region-restriction] Unable to write restriction log: ' . $logPath);
+        }
     }
 
     private function handleNotFound(): void

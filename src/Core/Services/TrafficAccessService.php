@@ -15,6 +15,7 @@ final class TrafficAccessService
                 'googlebot',
                 'googleother',
                 'adsbot-google',
+                'google-inspectiontool',
                 'google-adwords-instant-mobile',
                 'google-macaron-detection-automation',
                 'google-agent',
@@ -28,6 +29,54 @@ final class TrafficAccessService
         array(
             'agents' => array('bingbot'),
             'domains' => array('search.msn.com'),
+        ),
+        array(
+            'agents' => array('bingpreview'),
+            'domains' => array('search.msn.com'),
+        ),
+        array(
+            'agents' => array('msnbot'),
+            'domains' => array('search.msn.com'),
+        ),
+        array(
+            'agents' => array('duckduckbot', 'duckduckgo-favicons-bot'),
+            'domains' => array('duckduckgo.com'),
+        ),
+        array(
+            'agents' => array('yandexbot', 'yandeximages'),
+            'domains' => array('yandex.com', 'yandex.net', 'yandex.ru'),
+        ),
+        array(
+            'agents' => array('baiduspider'),
+            'domains' => array('baidu.com', 'baidu.jp'),
+        ),
+        array(
+            'agents' => array('slurp'),
+            'domains' => array('crawl.yahoo.net'),
+        ),
+        array(
+            'agents' => array('facebookexternalhit', 'facebookcatalog'),
+            'domains' => array('facebook.com'),
+        ),
+        array(
+            'agents' => array('linkedinbot'),
+            'domains' => array('linkedin.com', 'lnkd.in'),
+        ),
+        array(
+            'agents' => array('twitterbot'),
+            'domains' => array('twitter.com', 'x.com'),
+        ),
+        array(
+            'agents' => array('pinterestbot'),
+            'domains' => array('pinterest.com'),
+        ),
+        array(
+            'agents' => array('perplexitybot'),
+            'domains' => array('perplexity.ai'),
+        ),
+        array(
+            'agents' => array('claudebot', 'claude-web'),
+            'domains' => array('anthropic.com'),
         ),
         array(
             'agents' => array('hubspot crawler'),
@@ -62,14 +111,27 @@ final class TrafficAccessService
     /** @param array<string, mixed> $server */
     public function shouldBlock(array $server): bool
     {
+        return $this->getRestrictionDetails($server) !== null;
+    }
+
+    /**
+     * @param array<string, mixed> $server
+     * @return array{country_code: string}|null
+     */
+    public function getRestrictionDetails(array $server): ?array
+    {
         if (! $this->isEnabled() || $this->isLocalRequest($server) || $this->isVerifiedBot($server)) {
-            return false;
+            return null;
         }
 
         $countryCode = $this->countryCode($server);
 
         // Fail open when geolocation is unavailable so an API outage cannot take down the site.
-        return $countryCode !== null && $countryCode !== 'US';
+        if ($countryCode === null || $countryCode === 'US') {
+            return null;
+        }
+
+        return array('country_code' => $countryCode);
     }
 
     private function isEnabled(): bool

@@ -55,6 +55,10 @@ final class TrafficAccessServiceTest extends TestCase
         $service = new TrafficAccessService($provider);
 
         $this->assertTrue($service->shouldBlock($this->server(array('HTTP_CF_IPCOUNTRY' => 'GB'))));
+        $this->assertSame(
+            array('country_code' => 'GB'),
+            $service->getRestrictionDetails($this->server(array('HTTP_CF_IPCOUNTRY' => 'GB'))),
+        );
     }
 
     public function testFailsOpenWhenCountryCannotBeDetermined(): void
@@ -82,6 +86,9 @@ final class TrafficAccessServiceTest extends TestCase
         $this->assertSame(array('googlebot.com', 'google.com', 'googleusercontent.com'), $domainsForUserAgent->call($service, 'Mozilla/5.0 (compatible; GoogleOther)'));
         $this->assertSame(array('facebook.com'), $domainsForUserAgent->call($service, 'meta-externalads/1.1'));
         $this->assertSame(array('openai.com'), $domainsForUserAgent->call($service, 'Mozilla/5.0 (compatible; OAI-AdsBot/1.0)'));
+        $this->assertSame(array('duckduckgo.com'), $domainsForUserAgent->call($service, 'DuckDuckBot/1.0'));
+        $this->assertSame(array('perplexity.ai'), $domainsForUserAgent->call($service, 'PerplexityBot/1.0'));
+        $this->assertSame(array('anthropic.com'), $domainsForUserAgent->call($service, 'ClaudeBot/1.0'));
         $this->assertNull($domainsForUserAgent->call($service, 'Mozilla/5.0 AppleWebKit/537.36'));
     }
 
