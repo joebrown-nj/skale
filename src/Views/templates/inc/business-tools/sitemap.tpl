@@ -19,10 +19,10 @@
                         <h2 class="h4 fw-bold">Generate your sitemap</h2>
                         <form id="sitemapScanForm" data-tool="xml-sitemap">
                             <label class="form-label fw-semibold" for="sitemap-url">Website URL</label>
-                            <input class="form-control form-control-lg" id="sitemap-url" name="url" type="url" placeholder="https://yourwebsite.com" required>
+                            <input class="form-control form-control-lg" id="sitemap-url" name="url" type="text" inputmode="url" autocomplete="url" placeholder="yourwebsite.com" required>
                             <button class="btn btn-primary btn-lg w-100 mt-3" id="sitemapScanButton" type="submit"><i class="bi bi-diagram-3 me-2"></i>Generate My Sitemap</button>
                         </form>
-                        <div id="sitemapScanMessage" class="small mt-3" role="status" aria-live="polite"></div>
+                        <div id="sitemapScanMessage" class="alert alert-danger small mt-3" role="status" aria-live="polite" hidden></div>
                     </div>
                 </div>
             </div>
@@ -41,12 +41,45 @@
 
     <section id="sitemapResults" class="section-pad soft" hidden>
         <div class="container">
-            <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
-                <div><div class="eyebrow text-primary">Sitemap ready</div><h2 class="fw-bold">Your XML sitemap has been generated</h2><p id="sitemapReportUrl" class="text-secondary mb-0"></p></div>
-                <span id="sitemapResultCount" class="badge text-bg-light fs-6"></span>
+            {* <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4"> *}
+            <div>
+                <div class="eyebrow text-primary">Sitemap ready</div>
+                <h2 class="fw-bold">Your XML sitemap has been generated</h2>
+                <p id="sitemapReportUrl" class="text-secondary mb-0"></p>
+                {* <p id="sitemapResultCount" class="badge text-bg-light fs-6"></p> *}
             </div>
+            {* <span id="sitemapResultCount" class="badge text-bg-light fs-6"></span> *}
+            {* </div> *}
+
             <div id="sitemapCoverageNotice" class="alert alert-info mt-4" role="status"></div>
-            <p class="mt-4"><a id="sitemapDownload" class="btn btn-primary btn-lg" href="#" hidden><i class="bi bi-download me-2"></i>Download sitemap.xml</a></p>
+
+            <p class="mt-4">
+                <a id="sitemapDownload" class="btn btn-primary btn-lg" href="#" hidden>
+                    <i class="bi bi-download me-2"></i>Download sitemap.xml
+                </a>
+            </p>
+
+            <div class="container py-5">
+                <div class="row g-5 align-items-start">
+                    <div class="col-lg-8">
+                        <div class="eyebrow text-primary">Need help getting your website found?</div>
+                        <h2 class="fw-bold">Generating a sitemap is only one part of making your website discoverable.</h2>
+                    </div>
+
+                    <div class="col-lg-4">
+                        <div class="card border-0 shadow-sm p-4">
+                            <h3>Skale can help you:</h3>
+                            <ul>
+                                <li>Configure your sitemap</li>
+                                <li>Identify website issues</li>
+                                <li>Improve your search visibility</li>
+                            </ul>
+                            <a href="{$smarty.ENV.SITE_URL}contact" class="btn btn-primary mt-3">Improve my website's visibility</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
             <div class="card report-cta p-4 mt-4" id="sitemapFullReportCard" hidden>
                 <h2 class="h4">Need a complete sitemap?</h2>
                 <p>Your website contains more pages than the free generator can crawl. Fill out this form and contact Skale to request a complete sitemap.</p>

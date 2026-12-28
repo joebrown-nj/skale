@@ -167,6 +167,25 @@ const createResponseError = (response, payload) => {
     return error;
 };
 
+const normalizeWebsiteUrl = value => {
+    const trimmed = String(value || '').trim();
+    if (!trimmed) throw new Error('Enter a valid HTTP or HTTPS website address.');
+
+    const candidate = /^[a-z][a-z0-9+.-]*:\/\//i.test(trimmed)
+        ? trimmed
+        : `https://${trimmed.replace(/^\/\//, '')}`;
+
+    try {
+        const url = new URL(candidate);
+        if (!['http:', 'https:'].includes(url.protocol) || !url.hostname || url.username || url.password) {
+            throw new Error();
+        }
+        return url.href;
+    } catch {
+        throw new Error('Enter a valid HTTP or HTTPS website address.');
+    }
+};
+
 const showCrawlRateLimitCountdown = (element, error, button) => {
     if (error.status !== 429 && error.retryAfter <= 0) return false;
 
@@ -468,7 +487,7 @@ const initializeSitemapScanner = () => {
         element('sitemapReportToken').value = data.token || '';
         element('sitemapReportUrl').textContent = data.url || '';
         const pagesInSitemap = Number(data.pages_in_sitemap ?? rows.length);
-        element('sitemapResultCount').textContent = `${pagesInSitemap} pages included`;
+        // element('sitemapResultCount').textContent = `${pagesInSitemap} pages included`;
         element('sitemapCoverageNotice').textContent = data.has_more
             ? `The generator reached its ${data.limit || data.pages_crawled || pagesInSitemap}-page crawl limit while more pages remained. Download the generated sitemap below, or fill out the form to contact Skale about a complete sitemap.`
             : `Your sitemap contains all ${pagesInSitemap} public pages discovered during this crawl and is ready to download.`;
@@ -483,35 +502,68 @@ const initializeSitemapScanner = () => {
     };
     form.addEventListener('submit',async event=>{
         event.preventDefault();
-        element('sitemapScanMessage').textContent='';
+        const message=element('sitemapScanMessage');
+        const button=element('sitemapScanButton');
+        const progress=element('sitemapProgressSection');
+        message.textContent='';
+        message.hidden=true;
         element('sitemapResults').hidden=true;
-        element('sitemapScanButton').disabled=true;
-        element('sitemapProgressSection').hidden=false;
+
+        const payload=new FormData(form);
+        payload.append('tool',form.dataset.tool || 'xml-sitemap');
+        try{
+            payload.set('url', normalizeWebsiteUrl(payload.get('url')));
+        }catch(error){
+            message.textContent=error.message;
+            message.hidden=false;
+            scrollToWithOffset(message);
+            return;
+        }
+
+        button.disabled=true;
+        progress.hidden=false;
         canceled=false;
         updateProgress(0,'Submitting your sitemap scan…');
-        // element('sitemapProgressSection').scrollIntoView({
-        //     behavior:matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
-        //     block:'start'
-        // });
-        scrollToWithOffset(element('sitemapProgressSection'));
-        const payload=new FormData(form);payload.append('tool',form.dataset.tool || 'xml-sitemap');
-        try{const started=await post('/business-tools/run',payload);render(await poll(started.job_token));updateProgress(100,'Sitemap scan complete.');}
+        scrollToWithOffset(progress);
+
+        try{
+            const started=await post('/business-tools/run',payload);
+            const result=await poll(started.job_token);
+            progress.hidden=true;
+            message.hidden=true;
+            message.textContent='';
+            updateProgress(100,'Sitemap scan complete.');
+            render(result);
+        }
         catch(error){
-            const message=element('sitemapScanMessage');
-            const button=element('sitemapScanButton');
-            if (!showCrawlRateLimitCountdown(message,error,button)) message.textContent=error.name==='AbortError'?error.message:`Unable to complete the sitemap scan: ${error.message}`;
+            message.hidden=false;
+            if (!showCrawlRateLimitCountdown(message,error,button)) {
+                message.textContent=error.name==='AbortError'?error.message:`We couldn't complete your website scan. Please check the website address and try again.`;
+                scrollToWithOffset(message);
+            }
         }
         finally{
-            const message=element('sitemapScanMessage');
-            if (!message._crawlCountdownTimer) element('sitemapScanButton').disabled=false;
-            element('sitemapProgressSection').hidden=true;
+            progress.hidden=true;
+            if (!message._crawlCountdownTimer) button.disabled=false;
         }
     });
     element('sitemapCancelScan').addEventListener('click',()=>{canceled=true});
     element('sitemapReportForm').addEventListener('submit',async event=>{
-        event.preventDefault();const button=event.submitter;button.disabled=true;element('sitemapReportMessage').textContent='';
-        try{const response=await post('/business-tools/unlock',new FormData(event.currentTarget));element('sitemapReportMessage').textContent=response.message;button.hidden=true;}
-        catch(error){element('sitemapReportMessage').textContent=error.message;}
+        event.preventDefault();
+        const button=event.submitter;
+        button.disabled=true;
+        element('sitemapReportMessage').textContent='';
+        element('sitemapReportMessage').hidden = true;
+        try{
+            const response=await post('/business-tools/unlock',new FormData(event.currentTarget));
+            element('sitemapReportMessage').textContent=response.message;
+            element('sitemapReportMessage').hidden = false;
+            button.hidden=true;
+        }
+        catch(error){
+            element('sitemapReportMessage').textContent=error.message;
+            element('sitemapReportMessage').hidden = false;
+        }
         finally{button.disabled=false;}
     });
 };
@@ -687,6 +739,7 @@ const initializeHttpErrorScanner = () => {
         const payload=new FormData(scanForm);
         payload.append('tool',scanForm.dataset.tool || 'http-errors');
         try {
+            payload.set('url', normalizeWebsiteUrl(payload.get('url')));
             const started=await post('/business-tools/run',payload);
             renderReport(await poll(started.job_token));
             updateProgress(100,'Scan complete.');
@@ -752,11 +805,13 @@ function scrollToWithOffset(element) {
   const elementPosition = element.getBoundingClientRect().top;
   const offsetPosition = elementPosition + window.scrollY - offset;
 
-  window.scrollTo({
-    top: offsetPosition,
-    // behavior: 'smooth'
-    behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',
-  });
+//   setTimeout(()=>{
+    window.scrollTo({
+        top: offsetPosition,
+        // behavior: 'smooth'
+        behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',
+    });
+//   }, 50);
 }
 
 initializeHttpErrorScanner();
