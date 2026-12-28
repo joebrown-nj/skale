@@ -261,6 +261,46 @@ body {
     height: 1.2rem
 }
 
+.roi-case-study {
+    overflow: hidden
+}
+
+.roi-case-metric {
+    min-height: 150px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 1.25rem;
+    border: 1px solid var(--line);
+    border-radius: .75rem;
+    background: #f3f7fa;
+    text-align: center
+}
+
+.roi-case-metric span {
+    margin-bottom: .5rem;
+    color: var(--muted);
+    font-size: .76rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .12em
+}
+
+.roi-case-metric strong {
+    font-size: clamp(1.5rem, 4vw, 2.5rem);
+    line-height: 1.05
+}
+
+.roi-case-metric-after {
+    border-color: #245f99;
+    background: #245f99;
+    color: #fff
+}
+
+.roi-case-metric-after span {
+    color: #dbe8f4
+}
+
 .skip-link {
     position: absolute;
     left: -9999px

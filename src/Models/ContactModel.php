@@ -100,10 +100,14 @@ class ContactModel implements ContactFormInterface
         $message = trim((string) ($data['comment'] ?? ($data['message'] ?? '')));
         $context = array();
 
-        foreach (array('company', 'team_size', 'goal') as $field) {
+        foreach (array('company', 'team_size', 'goal', 'calculator_source', 'calculator_workflow') as $field) {
             if (trim((string) ($data[$field] ?? '')) !== '') {
                 $context[] = ucwords(str_replace('_', ' ', $field)) . ': ' . trim((string) $data[$field]);
             }
+        }
+
+        if (trim((string) ($data['calculator_summary'] ?? '')) !== '') {
+            $context[] = "Calculator Summary:\n" . trim((string) $data['calculator_summary']);
         }
 
         return trim(

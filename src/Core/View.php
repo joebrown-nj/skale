@@ -99,6 +99,15 @@ class View implements ViewInterface
         $this->smarty->assign('p1', $this->p1);
         $this->smarty->assign('p2', $this->p2);
         $this->smarty->assign('p3', $this->p3);
+        $canonicalPath = $data['seo']['canonical'] ?? '';
+        if ($canonicalPath === '' && $this->p1 !== null) {
+            $canonicalPath = implode('/', array_filter(array($this->p1, $this->p2, $this->p3), static fn (?string $segment): bool => $segment !== null && $segment !== ''));
+        }
+        $canonicalUrl = rtrim((string) ($_ENV['SITE_URL'] ?? ''), '/') . '/';
+        if ($canonicalPath !== '') {
+            $canonicalUrl .= ltrim((string) $canonicalPath, '/');
+        }
+        $this->smarty->assign('canonicalUrl', $canonicalUrl);
 
         if (isset($_GET['interests'])) {
             $this->smarty->assign('interests', explode(',', $_GET['interests']));

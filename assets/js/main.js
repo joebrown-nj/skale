@@ -989,6 +989,13 @@ function submitAjaxForm(form, submitter = null) {
 
                 if (redirectTarget) {
                     trackMetaFormSuccess($form[0]);
+                    if ($form[0].querySelector('[name="calculator_summary"]')) {
+                        try {
+                            sessionStorage.removeItem('skaleAutomationRoi');
+                        } catch (error) {
+                            // Storage may be unavailable in privacy-restricted browsers.
+                        }
+                    }
                     markPendingContactConversion($form[0], redirectTarget);
                     ajaxGetPageContent(redirectTarget, '', null, true);
                     return;

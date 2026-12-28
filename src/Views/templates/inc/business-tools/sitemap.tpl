@@ -74,7 +74,7 @@
                                 <li>Identify website issues</li>
                                 <li>Improve your search visibility</li>
                             </ul>
-                            <a href="{$smarty.ENV.SITE_URL}contact" class="btn btn-primary mt-3">Improve my website's visibility</a>
+                            <a href="{$smarty.ENV.SITE_URL}contact" aria-label="XML Sitemap - Improve my website's visibility" class="mbtn btn btn-primary mt-3">Improve my website's visibility</a>
                         </div>
                     </div>
                 </div>

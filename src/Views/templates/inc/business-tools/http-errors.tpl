@@ -318,7 +318,7 @@
     <section class="hero py-5">
         <div class="container text-center" data-aos="fade-up">
             <h2 class="fw-bold text-light">Your website should work as hard as you do.</h2>
-            <p>Get practical help resolving website problems without an unnecessary redesign.</p>
+            <p class="text-light">Get practical help resolving website problems without an unnecessary redesign.</p>
             <a aria-label="Explore Website Rescue" class="mbtn btn btn-light btn-lg" href="https://skaleup.it.com/website-rescue">Explore Website Rescue</a>
         </div>
     </section>

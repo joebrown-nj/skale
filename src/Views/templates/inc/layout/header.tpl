@@ -6,7 +6,7 @@
         <head>
             <meta charset="utf-8">
             <meta name="viewport" content="width=device-width, initial-scale=1">
-            <title>{if isset($data.seo.title)}{$data.seo.title} | {$smarty.ENV.SITE_NAME}{elseif isset($page.content) && isset($page.content->metaTitle) && $page.content->metaTitle != ''}{$page.content->metaTitle} | {/if}{if isset($data.blogDetail->metaTitle) && $data.blogDetail->metaTitle != ''}{$data.blogDetail->metaTitle} | blog | {/if} {$smarty.ENV.SITE_NAME}</title>
+            <title>{if isset($data.seo.title)}{$data.seo.title} | {$smarty.ENV.SITE_NAME}{elseif isset($page.content) && isset($page.content->metaTitle) && $page.content->metaTitle != ''}{$page.content->metaTitle} | {$smarty.ENV.SITE_NAME}{elseif isset($data.blogDetail->metaTitle) && $data.blogDetail->metaTitle != ''}{$data.blogDetail->metaTitle} | blog | {$smarty.ENV.SITE_NAME}{else}{$smarty.ENV.SITE_NAME}{/if}</title>
             <meta name="description" content="{if isset($data.seo.description)}{$data.seo.description}{elseif isset($page.content) && isset($page.content->metaDescription)}{$page.content->metaDescription}{/if}{if isset($data.blogDetail->metaDescription)}{$data.blogDetail->metaDescription}{/if}">
             <meta name="keywords" content="{if isset($page.content) && isset($page.content->metaKeywords)}{$page.content->metaKeywords}{/if}{if isset($data.blogDetail->metaKeywords)}{$data.blogDetail->metaKeywords}{/if}">
             <meta name="author" content="{$smarty.ENV.SITE_NAME}">
@@ -21,14 +21,14 @@
             <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" integrity="sha512-Evv84Mr4kqVGRNSgIGL/F/aIDqQb7xQ2vcrdIwxfjThSH8CSR7PBEakCr51Ck+w+/U6swU2Im1vVX0SVk9ABhg==" crossorigin="anonymous" referrerpolicy="no-referrer" />
             <link href="{$smarty.ENV.WEB_ROOT}css/style.min.css" rel="stylesheet">
             <link href="{$smarty.ENV.WEB_ROOT}css/templates.min.css" rel="stylesheet">
-            <link rel="canonical" href="{if isset($data.seo.canonical)}{$smarty.ENV.SITE_URL}{$data.seo.canonical}{else}{$smarty.ENV.SITE_URL}{if $p1}/{$p1}{/if}{if $p2}/{$p2}{/if}{if $p3}/{$p3}{/if}{/if}" />
+            <link rel="canonical" href="{$canonicalUrl}" />
             <link rel="preconnect" href="https://challenges.cloudflare.com" />
 
             <!-- Open Graph -->
             <meta property="og:title" content="{if isset($data.seo.title)}{$data.seo.title}{elseif isset($page.content) && isset($page.content->metaTitle) && $page.content->metaTitle != ''}{$page.content->metaTitle}{elseif isset($data.blogDetail->metaTitle)}{$data.blogDetail->metaTitle}{else}{$smarty.ENV.SITE_NAME}{/if}">
             <meta property="og:description" content="{if isset($data.seo.description)}{$data.seo.description}{elseif isset($page.content) && isset($page.content->metaDescription)}{$page.content->metaDescription}{elseif isset($data.blogDetail->metaDescription)}{$data.blogDetail->metaDescription}{/if}">
             <meta property="og:type" content="{if isset($p1) && $p1 == 'blog' && $p3}article{else}website{/if}">
-            <meta property="og:url" content="{if isset($data.seo.canonical)}{$smarty.ENV.SITE_URL}{$data.seo.canonical}{else}{$smarty.ENV.SITE_URL}{if $p1}/{$p1}{/if}{if $p2}/{$p2}{/if}{if $p3}/{$p3}{/if}{/if}">
+            <meta property="og:url" content="{$canonicalUrl}">
             <meta property="og:image" content="{$smarty.ENV.SITE_URL}{if isset($data.seo.image)}{$data.seo.image}{else}/images/social-banner-logo.png{/if}">
             <meta property="og:image:width" content="1200">
             <meta property="og:image:height" content="630">
@@ -41,7 +41,7 @@
                     "@type": "WebApplication",
                     "name": {/literal}"{$data.seo.title|escape:'javascript'}"{literal},
                     "description": {/literal}"{$data.seo.description|escape:'javascript'}"{literal},
-                    "url": {/literal}"{$smarty.ENV.SITE_URL}{$data.seo.canonical}"{literal},
+                    "url": {/literal}"{$canonicalUrl}"{literal},
                     "applicationCategory": "BusinessApplication",
                     "operatingSystem": "Web",
                     "offers": {

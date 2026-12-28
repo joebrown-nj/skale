@@ -17,7 +17,7 @@
                 <div class="col-lg-4" data-aos="fade-up">
                     <div class="border border-light border-opacity-25 rounded-4 p-4"><i class="bi bi-clock-history fs-1 text-info"></i>
                         <h2 class="h5 mt-3">More time for meaningful work.</h2>
-                        <p class="mb-0 text-white-50">Before hiring another employee or buying more software, find out how much of your existing workload could be eliminated.</p>
+                        <p class="mb-0 text-light">Before hiring another employee or buying more software, find out how much of your existing workload could be eliminated.</p>
                     </div>
                 </div>
             </div>
@@ -52,7 +52,7 @@
                             <div class="col-sm-6"><label class="form-label" for="hours">Hours per employee / week</label><input class="form-control calc-input" type="number" id="hours" value="5" min="0" max="168" step="0.25" required aria-describedby="hoursHelp">
                                 <div class="form-text" id="hoursHelp">Time spent on this workflow only.</div>
                             </div>
-                            <div class="col-sm-6"><label class="form-label" for="rate">Loaded hourly labor cost ($)</label><input class="form-control calc-input" type="number" id="rate" value="35" min="0" max="10000" step="0.01" required aria-describedby="rateHelp">
+                            <div class="col-sm-6"><label class="form-label" for="rate">Total hourly employee cost ($)</label><input class="form-control calc-input" type="number" id="rate" value="35" min="0" max="10000" step="0.01" required aria-describedby="rateHelp">
                                 <div class="form-text" id="rateHelp">Include wages, benefits and overhead where known.</div>
                             </div>
                             <div class="col-sm-6"><label class="form-label" for="weeks">Working weeks / year</label><input class="form-control calc-input" type="number" id="weeks" value="50" min="1" max="52" step="1" required aria-describedby="weeksHelp">
@@ -61,7 +61,7 @@
                             <div class="col-sm-6"><label class="form-label" for="percent">Work that could be automated (%)</label><input class="form-control calc-input" type="number" id="percent" value="60" min="0" max="100" step="1" required aria-describedby="percentHelp">
                                 <div class="form-text" id="percentHelp">Use a conservative estimate.</div>
                             </div>
-                            <div class="col-sm-6"><label class="form-label" for="realization">Value of recovered time realized (%)</label><input class="form-control calc-input" type="number" id="realization" value="100" min="0" max="100" step="1" required aria-describedby="realizationHelp">
+                            <div class="col-sm-6"><label class="form-label" for="realization">Percentage of saved time put to productive use (%)</label><input class="form-control calc-input" type="number" id="realization" value="70" min="0" max="100" step="1" required aria-describedby="realizationHelp">
                                 <div class="form-text" id="realizationHelp">Share of recovered time that creates usable business value.</div>
                             </div>
                             <div class="col-sm-6"><label class="form-label" for="setup">One-time implementation cost ($)</label><input class="form-control calc-input" type="number" id="setup" value="3000" min="0" max="100000000" step="0.01" required aria-describedby="setupHelp">
@@ -85,7 +85,7 @@
                                     <div class="metric"><small>Annual hours recovered</small><strong id="savedHours">—</strong></div>
                                 </div>
                                 <div class="col-6">
-                                    <div class="metric"><small>Annual realized labor value</small><strong id="annualValue">—</strong></div>
+                                    <div class="metric"><small>Estimated annual value of time</small><strong id="annualValue">—</strong></div>
                                 </div>
                                 <div class="col-6">
                                     <div class="metric"><small>First-year net value</small><strong id="net">—</strong></div>
@@ -127,7 +127,39 @@
                         <h2 class="h3 fw-bold">What could your business actually automate?</h2>
                         <p class="mb-0 text-muted">Skale can help you identify the right workflows, connect your existing software and determine whether automation is worth the investment. Request a free automation opportunity assessment.</p>
                     </div>
-                    <div class="col-lg-4"><a class="btn btn-primary btn-lg w-100" href="/contact">Request My Free Assessment <i class="bi bi-arrow-right"></i></a><a class="d-block text-center mt-2" href="/task-management">Explore workflow optimization</a></div>
+                    <div class="col-lg-4"><a id="roiAssessmentLink" class="btn btn-primary btn-lg w-100" href="/contact">Request My Free Assessment <i class="bi bi-arrow-right"></i></a><a class="d-block text-center mt-2" href="/task-management">Explore workflow optimization</a></div>
+                </div>
+            </div>
+        </div>
+    </section>
+    <section class="section-pad" aria-labelledby="roiCaseStudyTitle">
+        <div class="container" data-aos="fade-up">
+            <div class="roi-case-study panel">
+                <div class="row align-items-center g-4 g-lg-5">
+                    <div class="col-lg-7">
+                        <p class="eyebrow text-primary mb-3">Real-world automation experience</p>
+                        <h2 id="roiCaseStudyTitle" class="display-6 fw-bold mb-3">How we reduced customer onboarding from a week to hours.</h2>
+                        <p class="lead text-muted mb-4">A real example of replacing repetitive manual processing with an automated workflow.</p>
+                        <a class="btn btn-primary" href="https://skaleup.it.com/our-work/case-study-foodfacts">
+                            Read the customer onboarding case study <i class="bi bi-arrow-right ms-1"></i>
+                        </a>
+                    </div>
+                    <div class="col-lg-5">
+                        <div class="row g-3">
+                            <div class="col-6">
+                                <div class="roi-case-metric">
+                                    <span>Before</span>
+                                    <strong>1 week</strong>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="roi-case-metric roi-case-metric-after">
+                                    <span>After</span>
+                                    <strong>Hours</strong>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>

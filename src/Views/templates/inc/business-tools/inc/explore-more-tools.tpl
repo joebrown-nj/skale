@@ -3,7 +3,7 @@
         <div class="eyebrow text-primary">More free business tools</div>
         <h2 class="fw-bold mb-4">What would you like to improve?</h2>
         <div class="row g-4">
-            <div class="col-md-4" data-aos="fade-up" data-aos-delay="100">
+            <div class="col-md-4" data-aos="fade-up" data-aos-delay="100" {if $p2 == 'automation-roi-calculator'}hidden{/if}>
                 <div class="card h-100 p-4">
                     <i class="bi bi-calculator feature-icon"></i>
                     <h2 class="h3 mt-3">Automation ROI Calculator</h2>
@@ -12,7 +12,7 @@
                 </div>
             </div>
 
-            <div class="col-md-4" data-aos="fade-up" data-aos-delay="200">
+            <div class="col-md-4" data-aos="fade-up" data-aos-delay="200" {if $p2 == 'http-error-checker'}hidden{/if}>
                 <div class="card h-100 p-4">
                     <i class="bi bi-exclamation-octagon feature-icon"></i>
                     <h2 class="h3 mt-3">HTTP Error Checker</h2>
@@ -21,7 +21,7 @@
                 </div>
             </div>
 
-            <div class="col-md-4" data-aos="fade-up" data-aos-delay="300">
+            <div class="col-md-4" data-aos="fade-up" data-aos-delay="300" {if $p2 == 'xml-sitemap-generator'}hidden{/if}>
                 <div class="card h-100 p-4">
                     <i class="bi bi-diagram-3 feature-icon"></i>
                     <h2 class="h3 mt-3">XML Sitemap Generator</h2>

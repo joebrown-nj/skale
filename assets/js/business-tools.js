@@ -904,12 +904,48 @@ const initializeRoiCalculator = () => {
             ['Payback', payback],
             ['Note', 'Recovered labor value is not necessarily cash savings. Benefits assumed immediate and constant.']
         ];
+
+        const summary = report
+            .filter(([label]) => label !== 'Skale Business Automation ROI Calculator')
+            .map(([label, value]) => label + ': ' + value)
+            .join('\n');
+
+        try {
+            sessionStorage.setItem('skaleAutomationRoi', JSON.stringify({
+                workflow: $('#workflow').val() || 'Not specified',
+                summary
+            }));
+        } catch (error) {
+            // The calculator remains usable when browser storage is unavailable.
+        }
     }
 
     $(form).on('submit', e => e.preventDefault());
     $(form).on('input change', calculate);
-    $(form).on('reset', () => setTimeout(calculate, 0));
+    $(form).on('reset', () => {
+        try {
+            sessionStorage.removeItem('skaleAutomationRoi');
+        } catch (error) {
+            // Storage may be unavailable in privacy-restricted browsers.
+        }
+        setTimeout(calculate, 0);
+    });
     $('#print').on('click', () => window.print());
+    $('#roiAssessmentLink').on('click', () => {
+        if (!report) return;
+        const summary = report
+            .filter(([label]) => label !== 'Skale Business Automation ROI Calculator')
+            .map(([label, value]) => label + ': ' + value)
+            .join('\n');
+        try {
+            sessionStorage.setItem('skaleAutomationRoi', JSON.stringify({
+                workflow: $('#workflow').val() || 'Not specified',
+                summary
+            }));
+        } catch (error) {
+            // Storage may be unavailable in privacy-restricted browsers.
+        }
+    });
 
     $('#download').on('click', function() {
         if (!report) return;
@@ -933,3 +969,47 @@ const initializeRoiCalculator = () => {
 
 initializeRoiCalculator();
 window.addEventListener('skale:page-view', initializeRoiCalculator);
+
+const initializeRoiContactHandoff = () => {
+    const form = document.getElementById('contactForm');
+
+    if (!form) return;
+
+    let handoff = null;
+    try {
+        handoff = JSON.parse(sessionStorage.getItem('skaleAutomationRoi') || 'null');
+    } catch (error) {
+        handoff = null;
+    }
+
+    if (!handoff?.summary) return;
+
+    const summaryInput = form.querySelector('[name="calculator_summary"]');
+    const sourceInput = form.querySelector('[name="calculator_source"]');
+    const workflowInput = form.querySelector('[name="calculator_workflow"]');
+
+    if (summaryInput) summaryInput.value = handoff.summary;
+    if (sourceInput) sourceInput.value = 'Automation ROI Calculator';
+    if (workflowInput) workflowInput.value = handoff.workflow || 'Not specified';
+
+    const interest = form.querySelector('[name="interest"]');
+    if (interest) {
+        Array.from(interest.options).forEach(option => {
+            if (option.textContent.trim() === 'Automation & IT Solutions') {
+                interest.value = option.value;
+            }
+        });
+    }
+
+    const existingNotice = form.querySelector('[data-roi-handoff]');
+    if (existingNotice) return;
+
+    const notice = document.createElement('div');
+    notice.className = 'col-12 alert alert-info mb-0 small';
+    notice.dataset.roiHandoff = 'true';
+    notice.textContent = 'Automation ROI Calculator results are included with this inquiry.';
+    form.querySelector('.row.g-3.p-0')?.prepend(notice);
+};
+
+initializeRoiContactHandoff();
+window.addEventListener('skale:page-view', initializeRoiContactHandoff);
