@@ -121,11 +121,37 @@ def check_resource(resource):
             response.close()
             return result
         response.close()
+        return successful_result(resource_type, target, page_url, response, final_url, redirects, elapsed_ms)
     except (requests.RequestException, ValueError) as exc:
         return finding(resource_type, target, page_url,
                        elapsed_ms=round((time.perf_counter() - started) * 1000),
                        error=f"{type(exc).__name__}: {exc}")
     return None
+
+
+def successful_result(resource_type, target, page_url, response, final_url="", redirects=None, elapsed_ms=0):
+    status = response.status_code
+    severity = "success"
+    if 300 <= status < 400:
+        severity = "warning"
+    return {
+        "url": target,
+        "status": status,
+        "status_text": response.reason or "",
+        "type": resource_type,
+        "issue_category": "Successfully checked" if severity == "success" else "Redirect / warning",
+        "severity": severity,
+        "confidence": "Confirmed",
+        "explanation": "The resource responded successfully." if severity == "success" else "The resource redirected or returned a warning response.",
+        "recommended_action": "No action required." if severity == "success" else "Verify the redirect target or warning response.",
+        "found_on": page_url,
+        "occurrences": 1,
+        "final_url": final_url or target,
+        "redirect_count": len(redirects or []),
+        "response_time_ms": elapsed_ms,
+        "content_type": response.headers.get("Content-Type", "") if response is not None else "",
+        "error": "",
+    }
 
 
 def coalesce_findings(rows):
@@ -169,7 +195,7 @@ def coalesce_findings(rows):
 def crawl(start_url, max_pages, workers, progress_file=None):
     start_url = normalize_url(start_url)
     hostname = urlparse(start_url).hostname
-    queue, queued, visited, errors = deque([start_url]), {start_url}, set(), []
+    queue, queued, visited, errors, successes = deque([start_url]), {start_url}, set(), [], []
     session = requests.Session()
     checked_resources = set()
     resource_sources = {}
@@ -201,6 +227,8 @@ def crawl(start_url, max_pages, workers, progress_file=None):
                     response.close()
                     continue
                 pages_inspected += 1
+                successes.append(successful_result("PAGE", page_url, page_url, response, final_url, redirects,
+                                                   round((time.perf_counter() - page_started) * 1000)))
                 if "text/html" not in response.headers.get("Content-Type", ""):
                     response.close()
                     continue
@@ -246,15 +274,22 @@ def crawl(start_url, max_pages, workers, progress_file=None):
                     pending.append((resource_type, target, page_url))
                 futures = [executor.submit(check_resource, resource) for resource in pending]
                 for future in as_completed(futures):
-                    error = future.result()
+                    result = future.result()
                     resources_checked += 1
-                    if error is not None:
-                        key = error["url"]
-                        error["occurrences"] = len(resource_sources[key])
-                        error["found_on"] = " | ".join(sorted(resource_sources[key]))
-                        errors.append(error)
+                    if result is not None and result["issue_category"] in (
+                        "Successfully checked", "Redirect / warning"
+                    ):
+                        key = result["url"]
+                        result["occurrences"] = len(resource_sources[key])
+                        result["found_on"] = " | ".join(sorted(resource_sources[key]))
+                        successes.append(result)
+                    elif result is not None:
+                        key = result["url"]
+                        result["occurrences"] = len(resource_sources[key])
+                        result["found_on"] = " | ".join(sorted(resource_sources[key]))
+                        errors.append(result)
                         failed_resource_checks += 1
-                        finding_by_resource[key] = error
+                        finding_by_resource[key] = result
             except (requests.RequestException, ValueError) as exc:
                 errors.append(finding("PAGE", page_url, page_url,
                                       elapsed_ms=round((time.perf_counter() - page_started) * 1000),
@@ -262,6 +297,16 @@ def crawl(start_url, max_pages, workers, progress_file=None):
     errors = coalesce_findings(errors)
     severity_rank = {"high": 3, "medium": 2, "review": 1}
     errors.sort(key=lambda row: (-severity_rank[row["severity"]], -row["status"], row["url"]))
+    success_by_url = {}
+    for row in successes:
+        existing = success_by_url.get(row["url"])
+        if existing is None:
+            success_by_url[row["url"]] = row
+        else:
+            existing["occurrences"] += row["occurrences"]
+            sources = set(existing["found_on"].split(" | ")) | set(row["found_on"].split(" | "))
+            existing["found_on"] = " | ".join(sorted(source for source in sources if source))
+    successes = sorted(success_by_url.values(), key=lambda row: (row["status"], row["url"]))
     publish_progress(progress_file, {
         "type": "progress", "phase": "complete", "pages_crawled": len(visited),
         "max_pages": max_pages, "pages_queued": len(queue), "resources_checked": resources_checked,
@@ -275,6 +320,8 @@ def crawl(start_url, max_pages, workers, progress_file=None):
         "working_resources": max(0, resources_checked - failed_resource_checks),
         "confirmed_issues": sum(row["confidence"] == "Confirmed" for row in errors),
         "unverified_requests": sum(row["confidence"] != "Confirmed" for row in errors),
+        "successful_rows": successes,
+        "all_rows": errors + successes,
     }
     return visited, errors, len(queue), stats
 
@@ -294,7 +341,7 @@ def main():
         writer.writeheader()
         writer.writerows(errors)
     print(json.dumps({"type": "result", "pages_crawled": len(visited), "errors_found": len(errors),
-                      "has_more": remaining > 0, **stats, "rows": errors}), flush=True)
+                      "has_more": remaining > 0, **stats, "rows": stats["all_rows"]}), flush=True)
 
 
 if __name__ == "__main__":

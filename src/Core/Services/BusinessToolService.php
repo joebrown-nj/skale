@@ -11,14 +11,13 @@ final class BusinessToolService
         'xml-sitemap' => array('script' => 'sitemap_crawler.py', 'extension' => 'xml'),
     );
 
-    public function previewLimit(): int
-    {
-        return $this->limitFromEnvironment('BUSINESS_TOOLS_PREVIEW_LIMIT', 50, 1, 250);
-    }
-
     public function fullLimit(): int
     {
-        return $this->limitFromEnvironment('BUSINESS_TOOLS_FULL_LIMIT', 500, $this->previewLimit(), 5000);
+        $value = filter_var($_ENV['BUSINESS_TOOLS_FULL_LIMIT'] ?? null, FILTER_VALIDATE_INT);
+        if (!is_int($value) || $value < 1) {
+            throw new \RuntimeException('BUSINESS_TOOLS_FULL_LIMIT must be a positive integer.');
+        }
+        return $value;
     }
 
     public function startJob(string $tool, string $url, bool $full = false): array
@@ -31,7 +30,7 @@ final class BusinessToolService
             $job = $this->apiJson('POST', '/jobs', array(
                 'tool' => $tool,
                 'url' => $url,
-                'limit' => $full ? $this->fullLimit() : $this->previewLimit(),
+                'limit' => $this->fullLimit(),
                 'workers' => $this->limitFromEnvironment('BUSINESS_TOOLS_HTTP_WORKERS', 8, 1, 20),
             ));
             $jobToken = (string) ($job['job_token'] ?? '');
@@ -59,7 +58,7 @@ final class BusinessToolService
                 'checked' => array(),
                 'inspected' => array(),
                 'rows' => array(),
-                'limit' => $full ? $this->fullLimit() : $this->previewLimit(),
+                'limit' => $this->fullLimit(),
                 'report_token' => bin2hex(random_bytes(24)),
             ),
         ));
@@ -81,7 +80,7 @@ final class BusinessToolService
         $state = $job['state'];
         $queue = array_values(array_filter((array) ($state['queue'] ?? array()), 'is_string'));
         $visited = array_fill_keys((array) ($state['visited'] ?? array()), true);
-        $limit = (int) ($state['limit'] ?? $this->previewLimit());
+        $limit = (int) ($state['limit'] ?? $this->fullLimit());
         $currentUrl = null;
         while ($queue !== array() && $currentUrl === null) {
             $candidate = array_shift($queue);
@@ -94,7 +93,12 @@ final class BusinessToolService
         }
         $visited[$currentUrl] = true;
         $job['message'] = sprintf('Crawling page %d of up to %d · Now crawling: %s', count($visited), $limit, $currentUrl);
-        $job['progress'] = array('pages_crawled' => count($visited), 'max_pages' => $limit, 'current_url' => $currentUrl);
+        $job['progress'] = array(
+            'pages_crawled' => count($visited),
+            'max_pages' => $limit,
+            'resources_checked' => count(array_unique((array) ($state['checked'] ?? array()))),
+            'current_url' => $currentUrl,
+        );
         $response = $this->portableRequest($currentUrl);
         if ($response['status'] >= 400 || $response['status'] === 0) {
             if ($job['tool'] === 'http-errors') {
@@ -215,7 +219,7 @@ final class BusinessToolService
         $output = $directory . '/report.' . $definition['extension'];
         $script = dirname(__DIR__, 3) . '/scripts/business-tools/' . $definition['script'];
         $python = trim((string) ($_ENV['BUSINESS_TOOLS_PYTHON'] ?? 'python'));
-        $limit = $full ? $this->fullLimit() : $this->previewLimit();
+        $limit = $this->fullLimit();
         $command = sprintf(
             '%s %s %s --max-pages %d --output %s%s%s',
             escapeshellarg($python),
@@ -443,7 +447,7 @@ final class BusinessToolService
                 'checked' => array(),
                 'inspected' => array(),
                 'rows' => array(),
-                'limit' => $full ? $this->fullLimit() : $this->previewLimit(),
+                'limit' => $this->fullLimit(),
                 'report_token' => bin2hex(random_bytes(24)),
             ),
         ));
@@ -498,11 +502,24 @@ final class BusinessToolService
             $xml->endDocument();
             $xml->flush();
         }
+        $resourcesChecked = $job['tool'] === 'http-errors'
+            ? count(array_unique((array) ($state['checked'] ?? array())))
+            : 0;
+        $resourceErrors = count(array_filter(
+            $rows,
+            static fn(array $row): bool => !in_array(strtoupper((string) ($row['type'] ?? '')), array('PAGE', 'HREF'), true),
+        ));
+        $workingResources = max(0, $resourcesChecked - $resourceErrors);
         $result = array(
             'pages_crawled' => count($visited),
             'pages_attempted' => count($visited),
             'pages_inspected' => count(array_unique((array) ($state['inspected'] ?? array()))),
             'pages_in_sitemap' => $job['tool'] === 'xml-sitemap' ? count($rows) : null,
+            'resources_checked' => $resourcesChecked,
+            'working_resources' => $workingResources,
+            'success_rate' => $resourcesChecked > 0
+                ? round(($workingResources / $resourcesChecked) * 100, 1)
+                : 100.0,
             'errors_found' => $job['tool'] === 'http-errors' ? count($rows) : 0,
             'confirmed_issues' => $job['tool'] === 'http-errors' ? count(array_filter($rows, static fn(array $row): bool => (int) ($row['status'] ?? 0) >= 400 && !in_array((int) $row['status'], array(401, 403, 429), true))) : 0,
             'unverified_requests' => $job['tool'] === 'http-errors' ? count(array_filter($rows, static fn(array $row): bool => (int) ($row['status'] ?? 0) === 0 || in_array((int) $row['status'], array(401, 403, 429), true))) : 0,
@@ -731,6 +748,9 @@ final class BusinessToolService
         $detail = isset($progress['errors_found'])
             ? ' · ' . (int) $progress['errors_found'] . ' errors found'
             : ' · ' . (int) ($progress['pages_found'] ?? 0) . ' pages added';
+        if (isset($progress['resources_checked'])) {
+            $detail .= ' · ' . (int) $progress['resources_checked'] . ' resources checked';
+        }
         $currentUrl = trim((string) ($progress['current_url'] ?? ''));
         return sprintf(
             'Crawling page %d of up to %d%s%s',

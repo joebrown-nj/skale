@@ -69,11 +69,13 @@ def run_job(token):
         report_dir.mkdir(parents=True, exist_ok=True)
         if job["tool"] == "http-errors":
             visited, rows, remaining, stats = crawl_http_errors(job["url"], job["limit"], job["workers"], progress_path)
+            all_rows = stats.pop("all_rows", rows)
+            successful_rows = stats.pop("successful_rows", [])
             output = report_dir / "report.csv"
             with output.open("w", newline="", encoding="utf-8") as handle:
                 writer = csv.DictWriter(handle, fieldnames=REPORT_FIELDS)
                 writer.writeheader()
-                writer.writerows(rows)
+                writer.writerows(all_rows)
             result = {
                 "pages_crawled": len(visited), "errors_found": len(rows), "has_more": remaining > 0,
                 "server_errors": sum(row["status"] == 0 or row["status"] >= 500 for row in rows),
@@ -87,7 +89,7 @@ def run_job(token):
                     "missing_images": sum(row["issue_category"] == "Missing image" for row in rows),
                     "other_failed_requests": sum(row["issue_category"] not in ("Server error", "Broken page link", "Missing image") for row in rows),
                 },
-                **stats, "rows": rows,
+                **stats, "rows": all_rows,
             }
             result["success_rate"] = round((result["working_resources"] / result["resources_checked"] * 100), 1) if result["resources_checked"] else 100.0
         else:

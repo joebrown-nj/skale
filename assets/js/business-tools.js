@@ -193,6 +193,67 @@ const showCrawlRateLimitCountdown = (element, error, button) => {
     return true;
 };
 
+const uniqueFoundOnUrls = value => {
+    const candidates = Array.isArray(value) ? value : [value];
+    const urls = [];
+    const seen = new Set();
+
+    candidates.flat().forEach(candidate => {
+        if (candidate === null || candidate === undefined) return;
+        const text = String(candidate).trim();
+        if (!text) return;
+
+        const matches = text.match(/https?:\/\/[^\s<>"|]+/gi);
+        const parts = matches && matches.length ? matches : text.split(/\r?\n|[,;|]/);
+        parts.forEach(part => {
+            let url = part.trim().replace(/^[("'[]+|[)"'\],;]+$/g, '');
+            if (!/^https?:\/\//i.test(url)) return;
+            try {
+                const parsed = new URL(url);
+                parsed.hash = '';
+                const key = parsed.href.replace(/\/$/, '').toLowerCase();
+                if (!seen.has(key)) {
+                    seen.add(key);
+                    urls.push(url.replace(/\/$/, ''));
+                }
+            } catch {
+                const key = url.replace(/\/$/, '').toLowerCase();
+                if (!seen.has(key)) {
+                    seen.add(key);
+                    urls.push(url.replace(/\/$/, ''));
+                }
+            }
+        });
+    });
+
+    return urls;
+};
+
+const renderFoundOnCell = (cell, value) => {
+    const urls = uniqueFoundOnUrls(value);
+    if (!urls.length) {
+        cell.textContent = '—';
+        return;
+    }
+
+    urls.slice(0, 5).forEach(url => {
+        const line = document.createElement('div');
+        line.className = 'found-on-url';
+        line.textContent = url;
+        cell.appendChild(line);
+    });
+
+    if (urls.length > 5) {
+        const cta = document.createElement('a');
+        cta.className = 'found-on-cta';
+        cta.href = document.querySelector('#tool-unlock-form')
+            ? '#tool-unlock-form'
+            : (document.querySelector('#fullReportCard') ? '#fullReportCard' : '#reportForm');
+        cta.textContent = 'Get the full report';
+        cell.appendChild(cta);
+    }
+};
+
 (() => {
     const workspace = document.querySelector('[data-business-tool]');
     if (!workspace) return;
@@ -305,8 +366,20 @@ const showCrawlRateLimitCountdown = (element, error, button) => {
             ? '<tr><th>Issue</th><th>What it means</th><th>URL</th><th>Found on</th><th>Priority</th><th>Confidence</th><th>Recommended action</th></tr>'
             : '<tr><th>URL</th><th>Last modified</th></tr>';
         const tbody=document.querySelector('#result-body'); tbody.textContent='';
-        rows.slice(0,Number(workspace.dataset.previewLimit)).forEach(row=>{const tr=document.createElement('tr');const values=isErrors?[`${row.issue_category}${row.status?` (${row.status})`:''}`,row.explanation,row.url,row.found_on,row.severity,row.confidence,row.recommended_action]:[row.url,row.last_modified||'—'];values.forEach(value=>{const td=document.createElement('td');td.textContent=value||'—';tr.appendChild(td)});tbody.appendChild(tr)});
-        status.hidden=true; results.hidden=false; results.scrollIntoView({behavior:'smooth',block:'start'});
+        rows.slice(0,Number(workspace.dataset.previewLimit)).forEach(row=>{
+            const tr=document.createElement('tr');
+            const values=isErrors?[`${row.issue_category}${row.status?` (${row.status})`:''}`,row.explanation,row.url,row.found_on,row.severity,row.confidence,row.recommended_action]:[row.url,row.last_modified||'—'];
+            values.forEach((value,index)=>{
+                const td=document.createElement('td');
+                if(isErrors&&index===3) renderFoundOnCell(td,value);
+                else td.textContent=value||'—';
+                tr.appendChild(td);
+            });
+            tbody.appendChild(tr);
+        });
+        status.hidden=true; 
+        results.hidden=false; 
+        scrollToWithOffset(results);
     };
     runForm.addEventListener('submit',async event=>{
         event.preventDefault();
@@ -339,7 +412,8 @@ const showCrawlRateLimitCountdown = (element, error, button) => {
             button.textContent='Request received';
         }catch(error){
             showStatus(error.message,true);
-            status.scrollIntoView({behavior:'smooth'});
+            // status.scrollIntoView({behavior:'smooth'});
+            scrollToWithOffset(status);
             button.disabled=false;
             button.textContent='Email me the full report';
         }
@@ -404,7 +478,8 @@ const initializeSitemapScanner = () => {
         download.hidden = !data.preview_download;
         element('sitemapResults').hidden = false;
         if (window.AOS?.refreshHard) window.AOS.refreshHard();
-        element('sitemapResults').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});
+        // element('sitemapResults').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});
+        scrollToWithOffset(element('sitemapResults'));
     };
     form.addEventListener('submit',async event=>{
         event.preventDefault();
@@ -414,10 +489,11 @@ const initializeSitemapScanner = () => {
         element('sitemapProgressSection').hidden=false;
         canceled=false;
         updateProgress(0,'Submitting your sitemap scan…');
-        element('sitemapProgressSection').scrollIntoView({
-            behavior:matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
-            block:'start'
-        });
+        // element('sitemapProgressSection').scrollIntoView({
+        //     behavior:matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+        //     block:'start'
+        // });
+        scrollToWithOffset(element('sitemapProgressSection'));
         const payload=new FormData(form);payload.append('tool',form.dataset.tool || 'xml-sitemap');
         try{const started=await post('/business-tools/run',payload);render(await poll(started.job_token));updateProgress(100,'Sitemap scan complete.');}
         catch(error){
@@ -490,13 +566,21 @@ const initializeHttpErrorScanner = () => {
     const normalizeFinding = row => ({
         status:Number(row.status || 0), label:row.issue_category || (row.status ? `HTTP ${row.status}` : 'Unverified request'),
         url:row.url || '', source:row.found_on || '—', action:row.recommended_action || 'Review the response and verify the resource manually.',
-        priority:row.severity || 'review', explanation:row.explanation || row.status_text || row.error || 'The request was unsuccessful.'
+        priority:row.severity || 'review', explanation:row.explanation || row.status_text || row.error || 'The request was unsuccessful.',
+        severity:row.severity || ''
     });
     const visibleFindings = () => {
         const filter = element('filter').value, query = element('searchResults').value.trim().toLowerCase();
         return report.findings.filter(row => {
             const status = String(row.status || '');
-            const matchesFilter = filter === 'all' || (filter === 'other' ? !/^[45]/.test(status) : status.startsWith(filter));
+            const isWarning=row.severity==='warning'||row.priority==='warning'||[401,403,429].includes(row.status)||status==='0'||/^3/.test(status);
+            const isSuccess=row.severity==='success'||row.priority==='success';
+            const matchesFilter = filter === 'all'
+                || (filter === '4' && status.startsWith('4'))
+                || (filter === '5' && status.startsWith('5'))
+                || (filter === 'warning' && isWarning)
+                || (filter === 'success' && isSuccess)
+                || (filter === 'other' && !/^[345]/.test(status));
             return matchesFilter && [row.label,row.url,row.source,row.explanation,row.action].join(' ').toLowerCase().includes(query);
         });
     };
@@ -505,7 +589,18 @@ const initializeHttpErrorScanner = () => {
         body.replaceChildren();
         rows.forEach(row => {
             const tr = document.createElement('tr'), issue = row.status ? `${row.label} (${row.status})` : row.label;
-            [issue,row.url,row.source,row.action].forEach(value => {const td=document.createElement('td');td.textContent=value;tr.appendChild(td)});
+            const status=String(row.status||'');
+            tr.className=row.severity==='success'||row.priority==='success'
+                ? 'result-success'
+                : row.severity==='warning'||row.priority==='warning'||/^3/.test(status)||[0,401,403,429].includes(row.status)
+                    ? 'result-warning'
+                    : 'result-error';
+            [issue,row.url,row.source,row.action].forEach((value,index) => {
+                const td=document.createElement('td');
+                if(index===2) renderFoundOnCell(td,value);
+                else td.textContent=value;
+                tr.appendChild(td);
+            });
             body.appendChild(tr);
         });
         element('emptyResults').hidden = rows.length > 0;
@@ -514,14 +609,17 @@ const initializeHttpErrorScanner = () => {
         const attempted=Number(data.pages_attempted ?? data.pages_crawled ?? 0);
         const failedPages=(data.rows || []).filter(row=>row.type==='PAGE' && (Number(row.status || 0) === 0 || Number(row.status) >= 300)).length;
         const inspected=Number(data.pages_inspected ?? Math.max(0,attempted-failedPages));
-        const findings=(data.rows || []).map(normalizeFinding);
-        const confirmed=Number(data.confirmed_issues ?? (data.rows || []).filter(row=>row.confidence==='Confirmed').length);
+        const resourcesChecked=Number(data.resources_checked ?? inspected);
+        const normalized=(data.rows || []).map(normalizeFinding);
+        const findings=normalized.filter(row=>row.severity!=='success');
+        const successful=normalized.filter(row=>row.severity==='success');
+        const confirmed=Number(data.confirmed_issues ?? findings.filter(row=>row.priority==='high'||row.priority==='medium').length);
         const unverified=Number(data.unverified_requests ?? Math.max(0,findings.length-confirmed));
-        report={id:data.token,url:data.url,hasMore:Boolean(data.has_more),download:data.preview_download,findings:(data.rows || []).map(normalizeFinding)};
+        report={id:data.token,url:data.url,hasMore:Boolean(data.has_more),download:data.preview_download,findings:normalized};
         element('reportToken').value=data.token || '';
         element('reportUrl').textContent=data.url || '';
         element('pagesCount').textContent=attempted;
-        element('resourceCount').textContent=inspected;
+        element('resourceCount').textContent=resourcesChecked;
         element('successCount').textContent=confirmed;
         element('issueCount').textContent=unverified;
         const inconclusive=attempted > 0 && inspected === 0;
@@ -534,6 +632,8 @@ const initializeHttpErrorScanner = () => {
         element('tryAgain').hidden=!inconclusive;
         element('recommendationHeading').textContent=inconclusive?'What should you do next?':'What should you fix first?';
         element('recommendation').textContent=inconclusive?'Try again. If the problem continues, check whether your hosting or security tools restrict automated crawlers.':report.findings.some(row=>row.priority==='high')?'Start with high-priority server errors and broken links, then verify requests marked for review.':report.findings.length?'Review the findings below. Verify blocked or unconfirmed requests before making changes.':'No HTTP issues were reported. Other performance, usability, or functional problems may still exist.';
+        const noErrors=findings.length===0&&!inconclusive&&successful.length>0;
+        element('noErrorsNotice').hidden=!noErrors;
         const helpCtaText=report.hasMore
             ?'Get My Complete Website Report'
             :inconclusive||unverified>0&&confirmed===0
@@ -557,16 +657,40 @@ const initializeHttpErrorScanner = () => {
                     :unverified>0
                         ?'Some requests could not be confirmed. Skale can help verify what happened and whether action is needed.'
                         :'Explore performance, usability and conversion opportunities beyond HTTP responses.';
-        const helpUrl=new URL('/contact',window.location.origin);if(report.id)helpUrl.searchParams.set('report_id',report.id);element('helpLink').href=helpUrl.href;
+        const helpUrl=new URL('/contact',window.location.origin);
+        if(report.id)helpUrl.searchParams.set('report_id',report.id);
+        element('helpLink').href=helpUrl.href;
         element('helpLink').textContent=helpCtaText;
         element('helpLink').setAttribute('aria-label',helpCtaText);
-        renderRows();element('results').hidden=false;if(window.AOS?.refreshHard)window.AOS.refreshHard();element('results').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+        renderRows();
+        element('results').hidden=false;
+        if(window.AOS?.refreshHard)window.AOS.refreshHard();
+        setTimeout(()=>scrollToWithOffset(element('results')),50);
+        // element('results').scrollIntoView({
+        //     behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',
+        //     block: 'start'
+        // });
     };
     scanForm.addEventListener('submit', async event => {
-        event.preventDefault();element('scanMessage').textContent='';element('scanFailureCta').hidden=true;element('results').hidden=true;element('scanButton').disabled=true;element('progressSection').hidden=false;pollingCanceled=false;updateProgress(0,'Submitting your crawl…');
-        element('progressSection').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});
-        const payload=new FormData(scanForm);payload.append('tool',scanForm.dataset.tool || 'http-errors');
-        try {const started=await post('/business-tools/run',payload);renderReport(await poll(started.job_token));updateProgress(100,'Scan complete.');}
+        event.preventDefault();element('scanMessage').textContent='';
+        element('scanFailureCta').hidden=true
+        element('results').hidden=true;
+        element('scanButton').disabled=true;
+        element('progressSection').hidden=false;
+        pollingCanceled=false;
+        updateProgress(0,'Submitting your crawl…');
+        // element('progressSection').scrollIntoView({
+        //     behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',
+        //     block:'start'
+        // });
+        scrollToWithOffset(element('progressSection'));
+        const payload=new FormData(scanForm);
+        payload.append('tool',scanForm.dataset.tool || 'http-errors');
+        try {
+            const started=await post('/business-tools/run',payload);
+            renderReport(await poll(started.job_token));
+            updateProgress(100,'Scan complete.');
+        }
         catch(error){
             const message=element('scanMessage');
             const button=element('scanButton');
@@ -582,10 +706,39 @@ const initializeHttpErrorScanner = () => {
         }
     });
     element('cancelScan').addEventListener('click',()=>{pollingCanceled=true});
-    element('tryAgain').addEventListener('click',()=>{scanForm.scrollIntoView({behavior:'smooth',block:'center'});element('website').focus()});
+    element('tryAgain').addEventListener('click',()=>{
+        // scanForm.scrollIntoView({
+        //     behavior:'smooth',
+        //     block:'center'
+        // });
+        scrollToWithOffset(scanForm);
+    });
+    element('website').focus();
     element('filter').addEventListener('change',renderRows);
     element('searchResults').addEventListener('input',renderRows);
-    element('downloadCsv').addEventListener('click',()=>{if(report?.download)window.location.assign(report.download)});
+    element('downloadCsv').addEventListener('click',()=>{
+        if(report?.download)
+            window.location.assign(report.download)
+    });
+    element('print').addEventListener('click',()=>{
+        if(!report) return;
+        const filter=element('filter');
+        const search=element('searchResults');
+        const previousFilter=filter.value;
+        const previousSearch=search.value;
+        filter.value='all';
+        search.value='';
+        renderRows();
+        element('printReportDate').textContent=`Generated ${new Intl.DateTimeFormat('en-US',{dateStyle:'long',timeStyle:'short'}).format(new Date())}`;
+        const restore=()=>{
+            filter.value=previousFilter;
+            search.value=previousSearch;
+            renderRows();
+            window.removeEventListener('afterprint',restore);
+        };
+        window.addEventListener('afterprint',restore);
+        window.print();
+    });
     element('reportForm').addEventListener('submit',async event=>{
         event.preventDefault();const button=event.submitter;button.disabled=true;element('reportMessage').textContent='';
         try{const response=await post('/business-tools/unlock',new FormData(event.currentTarget));element('reportMessage').textContent=response.message;button.hidden=true;}
@@ -593,6 +746,18 @@ const initializeHttpErrorScanner = () => {
         finally{button.disabled=false;}
     });
 };
+
+function scrollToWithOffset(element) {
+  const offset = document.querySelector('.navbar').getBoundingClientRect().bottom;
+  const elementPosition = element.getBoundingClientRect().top;
+  const offsetPosition = elementPosition + window.scrollY - offset;
+
+  window.scrollTo({
+    top: offsetPosition,
+    // behavior: 'smooth'
+    behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',
+  });
+}
 
 initializeHttpErrorScanner();
 window.addEventListener('skale:page-view', initializeHttpErrorScanner);

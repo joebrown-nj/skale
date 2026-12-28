@@ -82,7 +82,7 @@ Add the matching values to the website's `.env.prod` or production environment:
 ```text
 BUSINESS_TOOLS_API_URL=https://tools-api.example.com
 BUSINESS_TOOLS_API_KEY=the-same-long-random-secret
-BUSINESS_TOOLS_PREVIEW_LIMIT=50
+BUSINESS_TOOLS_FULL_LIMIT=500
 BUSINESS_TOOLS_HTTP_WORKERS=8
 ```
 

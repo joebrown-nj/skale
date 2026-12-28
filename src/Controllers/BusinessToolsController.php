@@ -82,11 +82,12 @@ final class BusinessToolsController
             'Tool: ' . $toolName,
             'Website: ' . $preview['url'],
             'Preview pages crawled: ' . (int) ($preview['pages_crawled'] ?? 0),
-            'Preview page limit: ' . (int) ($preview['preview_limit'] ?? $this->tools->previewLimit()),
+            'Preview page limit: ' . (int) ($preview['preview_limit'] ?? $this->tools->fullLimit()),
             'Requested report format: ' . ($preview['tool'] === 'http-errors' ? 'CSV' : 'XML'),
         );
         if ($preview['tool'] === 'http-errors') {
             $details[] = 'HTTP errors found in preview: ' . (int) ($preview['errors_found'] ?? 0);
+            $details[] = 'Resources checked in preview: ' . (int) ($preview['resources_checked'] ?? 0);
         }
         if ((string) ($_POST['help_requested'] ?? '') === '1') {
             $details[] = 'Customer requested help resolving the reported issues: Yes';
@@ -132,7 +133,8 @@ final class BusinessToolsController
                 'url' => $job['result']['url'],
                 'pages_crawled' => (int) ($job['result']['pages_crawled'] ?? 0),
                 'errors_found' => (int) ($job['result']['errors_found'] ?? 0),
-                'preview_limit' => (int) ($job['result']['limit'] ?? $this->tools->previewLimit()),
+                'resources_checked' => (int) ($job['result']['resources_checked'] ?? 0),
+                'preview_limit' => (int) ($job['result']['limit'] ?? $this->tools->fullLimit()),
             );
             $_SESSION['business_tool_downloads'][$reportToken] = true;
             $job['result']['preview_download'] = '/business-tools/download/' . $reportToken;
@@ -194,7 +196,7 @@ final class BusinessToolsController
         }
         $this->view->render($view, array(
             'tool' => $tool,
-            'previewLimit' => $this->tools->previewLimit(),
+            'previewLimit' => $this->tools->fullLimit(),
             'seo' => $seo,
         ));
     }

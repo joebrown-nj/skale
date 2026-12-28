@@ -91,8 +91,45 @@ h3 {
     max-width: 320px
 }
 
+.found-on-url {
+    overflow-wrap: anywhere;
+    margin: 0 0 0.25rem
+}
+
+.found-on-url:last-of-type {
+    margin-bottom: 0
+}
+
+.found-on-cta {
+    display: inline-block;
+    margin-top: 0.35rem;
+    font-weight: 700
+}
+
 .report-cta {
     border-left: 4px solid var(--accent)
+}
+
+#noErrorsNotice {
+    border-left: 4px solid #198754
+}
+
+#resultRows tr {
+    border-bottom: 1px solid #FFF;
+}
+
+#resultRows .result-error td {
+    background-color: #fde2e1
+}
+
+#resultRows .result-warning td {
+    background-color: #fff3cd
+}
+
+#resultRows .result-success td {
+    background-color: #d1e7dd;
+    font-size:10px;
+    padding: 0.5rem;
 }
 
 [hidden] {
@@ -129,6 +166,10 @@ body {
 .hero {
     background: linear-gradient(120deg, #102337, #234b70);
     color: white
+}
+
+#results {
+    scroll-margin-top: 100px; 
 }
 
 .eyebrow {
@@ -247,7 +288,16 @@ body {
     footer,
     .tool-nav,
     .no-print,
-    #education {
+    #education,
+    #progressSection,
+    #scanMessage,
+    #scanFailureCta,
+    #tryAgain,
+    #fullReportCard,
+    #filter,
+    label[for="filter"],
+    #searchResults,
+    label[for="searchResults"] {
         display: none !important
     }
 
@@ -263,4 +313,94 @@ body {
     .section-pad {
         padding: 1rem 0
     }
+
+    body {
+        background: #fff !important;
+        color: #111827 !important;
+        font-size: 11pt
+    }
+
+    main > section:not(#results) {
+        display: none !important
+    }
+
+    #results {
+        display: block !important;
+        background: #fff !important
+    }
+
+    #results .container {
+        max-width: none;
+        width: 100%
+    }
+
+    .print-report-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        border-bottom: 3px solid #0bc0a8;
+        margin-bottom: 1.25rem;
+        padding-bottom: .75rem
+    }
+
+    .print-brand {
+        color: #1f2948;
+        font-size: 28pt;
+        font-weight: 800;
+        letter-spacing: -.05em
+    }
+
+    .print-brand span {
+        color: #0bc0a8
+    }
+
+    .print-report-meta {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        font-size: 9pt
+    }
+
+    .metric,
+    .card,
+    .alert {
+        break-inside: avoid;
+        box-shadow: none !important
+    }
+
+    .metric {
+        border: 1px solid #dbe1ea
+    }
+
+    #detailedFindingsCard {
+        break-inside: auto
+    }
+
+    #detailedFindingsCard table {
+        width: 100%;
+        border-collapse: collapse
+    }
+
+    #detailedFindingsCard th,
+    #detailedFindingsCard td {
+        border: 1px solid #dbe1ea;
+        font-size: 8.5pt;
+        padding: .35rem;
+        overflow-wrap: anywhere
+    }
+
+    #detailedFindingsCard tr {
+        break-inside: avoid
+    }
+
+    #coverageNotice,
+    #recommendationHeading,
+    #recommendation,
+    #noErrorsNotice {
+        break-inside: avoid
+    }
+}
+
+.print-report-header {
+    display: none
 }

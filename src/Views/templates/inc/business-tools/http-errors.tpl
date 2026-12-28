@@ -65,13 +65,23 @@
 
     <section id="results" class="section-pad soft" hidden aria-labelledby="reportHeading">
         <div class="container">
+            <div class="print-report-header" aria-hidden="true">
+                <div class="print-brand">skale<span>.</span></div>
+                <div class="print-report-meta">
+                    <strong>HTTP Error &amp; Broken Link Checker</strong>
+                    <span id="printReportDate"></span>
+                </div>
+            </div>
             <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
                 <div>
                     <div class="eyebrow text-primary">Scan results</div>
                     <h2 id="reportHeading" class="fw-bold">Your website error report</h2>
                     <p id="reportUrl" class="text-secondary mb-0"></p>
                 </div>
-                <button class="btn btn-outline-primary" id="downloadCsv"><i class="bi bi-download me-2"></i>Download CSV</button>
+                <div class="d-flex flex-wrap gap-2 no-print">
+                    <button class="btn btn-outline-primary" id="downloadCsv"><i class="bi bi-download me-2"></i>Download CSV</button>
+                    <button class="btn btn-primary" id="print" type="button"><i class="bi bi-printer me-2"></i>Print / Save PDF</button>
+                </div>
             </div>
 
             <div id="coverageNotice" class="alert alert-info" role="status"></div>
@@ -82,7 +92,7 @@
                     <div class="metric">Pages attempted<strong id="pagesCount">0</strong></div>
                 </div>
                 <div class="col-6 col-lg-3">
-                    <div class="metric">Successfully inspected<strong class="text-success" id="resourceCount">0</strong></div>
+                    <div class="metric">Resources checked<strong class="text-success" id="resourceCount">0</strong></div>
                 </div>
                 <div class="col-6 col-lg-3">
                     <div class="metric">Confirmed issues<strong class="text-danger" id="successCount">0</strong></div>
@@ -97,16 +107,24 @@
                 <p id="recommendation" class="mb-0"></p>
             </div>
 
-            <div class="card border-0 shadow-sm p-3 p-md-4">
+            <div id="noErrorsNotice" class="card border-0 shadow-sm p-4 mb-4" role="status" hidden>
+                <h3 class="h4 fw-bold text-success mb-3">Good news! No HTTP errors detected.</h3>
+                <p>All successfully inspected pages responded without detected HTTP errors.</p>
+                <p class="mb-0">This scan does not evaluate website performance, accessibility, security or interactive functionality.</p>
+            </div>
+
+            <div id="detailedFindingsCard" class="card border-0 shadow-sm p-3 p-md-4">
                 <div class="row g-3 align-items-end mb-3">
                     <div class="col-md">
-                        <h3 class="h5 mb-0">Detailed findings</h3>
+                        <h3 class="h5 mb-0">Detailed results</h3>
                     </div>
 
                     <div class="col-md-4"><label for="filter" class="form-label small">Filter results</label><select id="filter" class="form-select">
-                            <option value="all">All findings</option>
+                            <option value="all">All results</option>
                             <option value="4">4xx responses</option>
                             <option value="5">5xx responses</option>
+                            <option value="warning">Warnings</option>
+                            <option value="success">Successful resources</option>
                             <option value="other">Other / unverified</option>
                     </select></div>
                     <div class="col-md-4"><label for="searchResults" class="form-label small">Search URLs</label><input id="searchResults" class="form-control" type="search" placeholder="Search findings"></div>
