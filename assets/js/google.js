@@ -83,6 +83,14 @@
         fireContactFormConversionIfNeeded(normalizedPath);
     }
 
+    function trackGa4Event(eventName, params = {}) {
+        if (!eventName || typeof window.gtag !== 'function') {
+            return;
+        }
+
+        window.gtag('event', eventName, params);
+    }
+
     window.dataLayer = window.dataLayer || [];
     window.gtag = window.gtag || function gtag() {
         window.dataLayer.push(arguments);
@@ -102,4 +110,6 @@
     window.addEventListener('skale:contact-form-conversion-pending', () => {
         storePendingContactConversion();
     });
+
+    window.skaleTrackGa4Event = trackGa4Event;
 }());

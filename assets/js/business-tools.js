@@ -10,6 +10,54 @@
 // let report = null,
 //     controller = null;
 
+const skaleToolName = () => {
+    const path = window.location.pathname;
+    if (path.includes('automation-roi-calculator')) return 'automation_roi_calculator';
+    if (path.includes('http-error-checker')) return 'http_error_checker';
+    if (path.includes('xml-sitemap-generator')) return 'xml_sitemap_generator';
+    return 'business_tools';
+};
+
+const skaleTrackGa4 = (eventName, params = {}) => {
+    window.skaleTrackGa4Event?.(eventName, params);
+};
+
+const skaleSetLeadSource = toolName => {
+    try {
+        sessionStorage.setItem('skaleToolLeadSource', toolName);
+    } catch (error) {
+        // Analytics attribution is optional when browser storage is unavailable.
+    }
+};
+
+document.addEventListener('click', event => {
+    const link = event.target.closest('a');
+    if (!link) return;
+
+    const href = link.getAttribute('href') || '';
+    const toolNames = {
+        '/business-tools/automation-roi-calculator': 'automation_roi_calculator',
+        '/business-tools/http-error-checker': 'http_error_checker',
+        '/business-tools/xml-sitemap-generator': 'xml_sitemap_generator',
+    };
+    const toolName = Object.entries(toolNames).find(([path]) => href.includes(path))?.[1];
+
+    if (toolName) {
+        skaleTrackGa4('business_tool_click', {
+            tool_name: toolName,
+            cta_location: 'tool_navigation',
+        });
+    }
+
+    if (href.includes('/contact') && skaleToolName() !== 'business_tools') {
+        skaleSetLeadSource(skaleToolName());
+        skaleTrackGa4('tool_service_cta_click', {
+            tool_name: skaleToolName(),
+            cta_location: link.id || 'service_cta',
+        });
+    }
+});
+
 // function updateProgress(percent, message) {
 //     $('progressFill').style.width = percent + '%';
 //     $('progressBar').setAttribute('aria-valuenow', percent);
@@ -523,6 +571,10 @@ const initializeSitemapScanner = () => {
         button.disabled=true;
         progress.hidden=false;
         canceled=false;
+        skaleTrackGa4('website_scan_started', {
+            tool_name: 'xml_sitemap_generator',
+            scan_status: 'started',
+        });
         updateProgress(0,'Submitting your sitemap scan…');
         scrollToWithOffset(progress);
 
@@ -534,12 +586,22 @@ const initializeSitemapScanner = () => {
             message.textContent='';
             updateProgress(100,'Sitemap scan complete.');
             render(result);
+            skaleTrackGa4('website_scan_completed', {
+                tool_name: 'xml_sitemap_generator',
+                scan_status: 'completed',
+            });
         }
         catch(error){
             message.hidden=false;
             if (!showCrawlRateLimitCountdown(message,error,button)) {
                 message.textContent=error.name==='AbortError'?error.message:`We couldn't complete your website scan. Please check the website address and try again.`;
                 scrollToWithOffset(message);
+                if (error.name !== 'AbortError') {
+                    skaleTrackGa4('website_scan_failed', {
+                        tool_name: 'xml_sitemap_generator',
+                        scan_status: 'failed',
+                    });
+                }
             }
         }
         finally{
@@ -559,12 +621,22 @@ const initializeSitemapScanner = () => {
             element('sitemapReportMessage').textContent=response.message;
             element('sitemapReportMessage').hidden = false;
             button.hidden=true;
+            skaleSetLeadSource('xml_sitemap_generator');
+            skaleTrackGa4('generate_lead', {
+                tool_name: 'xml_sitemap_generator',
+            });
         }
         catch(error){
             element('sitemapReportMessage').textContent=error.message;
             element('sitemapReportMessage').hidden = false;
         }
         finally{button.disabled=false;}
+    });
+    element('sitemapDownload').addEventListener('click', () => {
+        skaleTrackGa4('tool_download', {
+            tool_name: 'xml_sitemap_generator',
+            download_type: 'xml_sitemap',
+        });
     });
 };
 
@@ -730,6 +802,10 @@ const initializeHttpErrorScanner = () => {
         element('scanButton').disabled=true;
         element('progressSection').hidden=false;
         pollingCanceled=false;
+        skaleTrackGa4('website_scan_started', {
+            tool_name: 'http_error_checker',
+            scan_status: 'started',
+        });
         updateProgress(0,'Submitting your crawl…');
         // element('progressSection').scrollIntoView({
         //     behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',
@@ -743,6 +819,10 @@ const initializeHttpErrorScanner = () => {
             const started=await post('/business-tools/run',payload);
             renderReport(await poll(started.job_token));
             updateProgress(100,'Scan complete.');
+            skaleTrackGa4('website_scan_completed', {
+                tool_name: 'http_error_checker',
+                scan_status: 'completed',
+            });
         }
         catch(error){
             const message=element('scanMessage');
@@ -750,6 +830,12 @@ const initializeHttpErrorScanner = () => {
             if (!showCrawlRateLimitCountdown(message,error,button)) {
                 message.textContent=error.name==='AbortError'?error.message:`Unable to complete the scan: ${error.message}`;
                 if (error.name !== 'AbortError') element('scanFailureCta').hidden=false;
+                if (error.name !== 'AbortError') {
+                    skaleTrackGa4('website_scan_failed', {
+                        tool_name: 'http_error_checker',
+                        scan_status: 'failed',
+                    });
+                }
             }
         }
         finally{
@@ -770,11 +856,20 @@ const initializeHttpErrorScanner = () => {
     element('filter').addEventListener('change',renderRows);
     element('searchResults').addEventListener('input',renderRows);
     element('downloadCsv').addEventListener('click',()=>{
-        if(report?.download)
+        if(report?.download) {
+            skaleTrackGa4('tool_download', {
+                tool_name: 'http_error_checker',
+                download_type: 'csv',
+            });
             window.location.assign(report.download)
+        }
     });
     element('print').addEventListener('click',()=>{
         if(!report) return;
+        skaleTrackGa4('tool_download', {
+            tool_name: 'http_error_checker',
+            download_type: 'pdf',
+        });
         const filter=element('filter');
         const search=element('searchResults');
         const previousFilter=filter.value;
@@ -794,7 +889,15 @@ const initializeHttpErrorScanner = () => {
     });
     element('reportForm').addEventListener('submit',async event=>{
         event.preventDefault();const button=event.submitter;button.disabled=true;element('reportMessage').textContent='';
-        try{const response=await post('/business-tools/unlock',new FormData(event.currentTarget));element('reportMessage').textContent=response.message;button.hidden=true;}
+        try{
+            const response=await post('/business-tools/unlock',new FormData(event.currentTarget));
+            element('reportMessage').textContent=response.message;
+            button.hidden=true;
+            skaleSetLeadSource('http_error_checker');
+            skaleTrackGa4('generate_lead', {
+                tool_name: 'http_error_checker',
+            });
+        }
         catch(error){element('reportMessage').textContent=error.message;}
         finally{button.disabled=false;}
     });
@@ -834,6 +937,8 @@ const initializeRoiCalculator = () => {
         maximumFractionDigits: 1
     });
     let report = null;
+    let calculatorStarted = false;
+    let calculatorCompleted = false;
 
     function calculate() {
         if (!form.checkValidity()) {
@@ -842,6 +947,13 @@ const initializeRoiCalculator = () => {
             $('#results').addClass('d-none');
             $('#download,#print').prop('disabled', true);
             return;
+        }
+        if (calculatorStarted && !calculatorCompleted) {
+            calculatorCompleted = true;
+            skaleTrackGa4('calculator_completed', {
+                tool_name: 'automation_roi_calculator',
+                calculation_status: 'valid',
+            });
         }
         $('#invalid').addClass('d-none');
         $('#results').removeClass('d-none');
@@ -921,8 +1033,18 @@ const initializeRoiCalculator = () => {
     }
 
     $(form).on('submit', e => e.preventDefault());
-    $(form).on('input change', calculate);
+    $(form).on('input change', function() {
+        if (!calculatorStarted) {
+            calculatorStarted = true;
+            skaleTrackGa4('calculator_started', {
+                tool_name: 'automation_roi_calculator',
+            });
+        }
+        calculate();
+    });
     $(form).on('reset', () => {
+        calculatorStarted = false;
+        calculatorCompleted = false;
         try {
             sessionStorage.removeItem('skaleAutomationRoi');
         } catch (error) {
@@ -930,8 +1052,19 @@ const initializeRoiCalculator = () => {
         }
         setTimeout(calculate, 0);
     });
-    $('#print').on('click', () => window.print());
+    $('#print').on('click', () => {
+        skaleTrackGa4('tool_download', {
+            tool_name: 'automation_roi_calculator',
+            download_type: 'pdf',
+        });
+        window.print();
+    });
     $('#roiAssessmentLink').on('click', () => {
+        skaleSetLeadSource('automation_roi_calculator');
+        skaleTrackGa4('tool_service_cta_click', {
+            tool_name: 'automation_roi_calculator',
+            cta_location: 'roi_assessment',
+        });
         if (!report) return;
         const summary = report
             .filter(([label]) => label !== 'Skale Business Automation ROI Calculator')
@@ -949,6 +1082,10 @@ const initializeRoiCalculator = () => {
 
     $('#download').on('click', function() {
         if (!report) return;
+        skaleTrackGa4('tool_download', {
+            tool_name: 'automation_roi_calculator',
+            download_type: 'csv',
+        });
         const csv = report.map(row => row.map(cell => '"' + String(cell).replace(/"/g, '""') + '"').join(',')).join('\r\n');
         const url = URL.createObjectURL(new Blob(['\uFEFF' + csv], {
             type: 'text/csv;charset=utf-8;'

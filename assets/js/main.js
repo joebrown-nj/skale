@@ -658,6 +658,46 @@ function trackMetaFormSuccess(form) {
     }
 }
 
+function trackToolGenerateLead(form) {
+    if (!form) {
+        return;
+    }
+
+    const action = form.getAttribute('action') || '';
+    if (!action.includes('/contact-form')) {
+        return;
+    }
+
+    let toolName = form.querySelector('[name="calculator_source"]')?.value?.trim() || '';
+    const toolNameMap = {
+        'Automation ROI Calculator': 'automation_roi_calculator',
+        'automation_roi_calculator': 'automation_roi_calculator',
+        'http_error_checker': 'http_error_checker',
+        'xml_sitemap_generator': 'xml_sitemap_generator',
+    };
+    toolName = toolNameMap[toolName] || toolName;
+
+    if (!toolName) {
+        try {
+            toolName = sessionStorage.getItem('skaleToolLeadSource') || '';
+        } catch (error) {
+            toolName = '';
+        }
+    }
+
+    if (toolName) {
+        window.skaleTrackGa4Event?.('generate_lead', {
+            tool_name: toolName,
+        });
+    }
+
+    try {
+        sessionStorage.removeItem('skaleToolLeadSource');
+    } catch (error) {
+        // Lead attribution remains optional when browser storage is unavailable.
+    }
+}
+
 function logInteraction({ target, url = window.location.pathname, detail }) {
     if (!detail) {
         return;
@@ -989,6 +1029,7 @@ function submitAjaxForm(form, submitter = null) {
 
                 if (redirectTarget) {
                     trackMetaFormSuccess($form[0]);
+                    trackToolGenerateLead($form[0]);
                     if ($form[0].querySelector('[name="calculator_summary"]')) {
                         try {
                             sessionStorage.removeItem('skaleAutomationRoi');
@@ -1026,6 +1067,7 @@ function submitAjaxForm(form, submitter = null) {
 
                 if (redirectTarget) {
                     trackMetaFormSuccess($form[0]);
+                    trackToolGenerateLead($form[0]);
                     markPendingContactConversion($form[0], redirectTarget);
                     ajaxGetPageContent(redirectTarget, '', null, true);
                     return;
