@@ -1,6 +1,6 @@
 <section class="section-pad soft">
     <div class="container">
-        <div class="eyebrow text-primary">More free business tools</div>
+        <div class="eyebrow text-primary">Choose a Free Business Tool</div>
         <h2 class="fw-bold mb-4">What would you like to improve?</h2>
         <div class="row g-4">
             <div class="col-md-4" data-aos="fade-up" data-aos-delay="100" {if $p2 == 'automation-roi-calculator'}hidden{/if}>
@@ -16,7 +16,7 @@
                 <div class="card h-100 p-4">
                     <i class="bi bi-exclamation-octagon feature-icon"></i>
                     <h2 class="h3 mt-3">HTTP Error Checker</h2>
-                    <p>Find broken links, missing resourc-es and website errors before they affect your customers.</p>
+                    <p>Find broken links, missing resources and website errors before they affect your customers.</p>
                     <a class="mbtn mt-auto stretched-link" href="/business-tools/http-error-checker">Check My Website <i class="bi bi-arrow-right"></i></a>
                 </div>
             </div>

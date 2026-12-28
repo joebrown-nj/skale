@@ -115,6 +115,7 @@
                             <hr>
                             <div class="small d-flex justify-content-between"><span>First-year implementation + running costs</span><strong id="totalCost">—</strong></div>
                             <p id="insight" class="mt-3 mb-0 small text-muted"></p>
+                            <p class="mt-3 mb-0 small text-muted">Recovered time represents potential productive capacity. It does not necessarily represent a direct reduction in payroll expenses.</p>
                         </div>
                         <div class="d-flex flex-wrap gap-2 mt-4 no-print"><button id="download" class="btn btn-outline-primary" type="button"><i class="bi bi-download me-1"></i>Download CSV</button><button id="print" class="btn btn-outline-secondary" type="button"><i class="bi bi-printer me-1"></i>Print / Save PDF</button></div>
                     </section>

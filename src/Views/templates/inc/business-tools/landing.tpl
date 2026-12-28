@@ -4,7 +4,7 @@
 
 
 <main>
-    <section class="hero section-pad">
+    <section class="hero py-4">
         <div class="container" data-aos="fade-up">
             <div class="eyebrow text-info mb-3">Free business tools</div>
             <h1 class="text-light display-5 fw-bold">Find what's holding your business back.</h1>
@@ -30,7 +30,7 @@
 
                 <div class="col-lg-7" data-aos="fade-up">
                     <p>We built these free tools to help businesses uncover issues, identify opportunities and make better-informed decisions about their technology. Whether you fix the problems yourself or need a little help, understanding them is the first step.</p>
-                    <a href="{$smarty.ENV.SITE_URL}business-tools/automation-roi-calculator"  aria-label="Automation ROI Calculator" class="mbtn btn btn-outline-primary">Try it yourself</a>
+                    <a href="{$smarty.ENV.SITE_URL}business-tools/automation-roi-calculator"  aria-label="Automation ROI Calculator" class="mbtn btn btn-outline-primary">Calculate Your Potential Savings</a>
                 </div>
             </div>
         </div>

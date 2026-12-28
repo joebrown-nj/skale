@@ -490,7 +490,7 @@ const initializeSitemapScanner = () => {
         // element('sitemapResultCount').textContent = `${pagesInSitemap} pages included`;
         element('sitemapCoverageNotice').textContent = data.has_more
             ? `The generator reached its ${data.limit || data.pages_crawled || pagesInSitemap}-page crawl limit while more pages remained. Download the generated sitemap below, or fill out the form to contact Skale about a complete sitemap.`
-            : `Your sitemap contains all ${pagesInSitemap} public pages discovered during this crawl and is ready to download.`;
+            : `Your sitemap contains all ${pagesInSitemap} public ${pagesInSitemap === 1 ? 'page' : 'pages'} discovered during this crawl and is ready to download.`;
         element('sitemapFullReportCard').hidden = !data.has_more;
         const download = element('sitemapDownload');
         download.href = data.preview_download || '#';
