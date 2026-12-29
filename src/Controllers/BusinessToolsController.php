@@ -12,6 +12,7 @@ use App\Core\Services\BusinessToolService;
 use App\Core\Services\FormSubmissionService;
 use App\Core\Services\RequestBlocklistService;
 use App\Core\Services\TurnstileService;
+use App\Models\BusinessToolUsageModel;
 
 final class BusinessToolsController
 {
@@ -21,6 +22,7 @@ final class BusinessToolsController
         private readonly ContactFormInterface $contactModel,
         private readonly RequestBlocklistService $requestBlocklistService,
         private readonly TurnstileService $turnstileService,
+        private readonly BusinessToolUsageModel $usage,
     ) {}
 
     public function index(): void
@@ -54,13 +56,17 @@ final class BusinessToolsController
             ), 429);
         }
         $_SESSION['business_tool_last_run'] = time();
+        $tool = (string) ($_POST['tool'] ?? '');
+        $url = (string) ($_POST['url'] ?? '');
         try {
-            $job = $this->tools->startJob((string) ($_POST['tool'] ?? ''), (string) ($_POST['url'] ?? ''));
+            $job = $this->tools->startJob($tool, $url);
+            $this->recordUsage($tool, 'submitted', 'queued', $url, null);
             return JsonResponse::success($job, 202);
         } catch (\InvalidArgumentException $exception) {
             return JsonResponse::error($exception->getMessage());
         } catch (\Throwable $exception) {
             error_log($exception->getMessage());
+            $this->recordUsage($tool, 'failed', 'submission_error', $url, null);
             return JsonResponse::error('We could not crawl that website. Please check the URL and try again.', 500);
         }
     }
@@ -111,6 +117,15 @@ final class BusinessToolsController
             return JsonResponse::error('There was a problem submitting the form. Please try again.', 500);
         }
 
+        $this->recordUsage(
+            (string) $preview['tool'],
+            'full_report_requested',
+            'success',
+            (string) $preview['url'],
+            (int) ($preview['pages_crawled'] ?? 0),
+            $token . ':full_report_requested',
+        );
+
         unset($_SESSION['business_tool_previews'][$token]);
         return JsonResponse::success(array(
             'message' => 'Thanks. Your full report request has been received. We will generate it and email it to you.',
@@ -138,6 +153,23 @@ final class BusinessToolsController
             );
             $_SESSION['business_tool_downloads'][$reportToken] = true;
             $job['result']['preview_download'] = '/business-tools/download/' . $reportToken;
+            $this->recordUsage(
+                (string) ($job['result']['tool'] ?? ''),
+                'completed',
+                'success',
+                (string) ($job['result']['url'] ?? ''),
+                (int) ($job['result']['pages_crawled'] ?? 0),
+                $token . ':completed',
+            );
+        } elseif (($job['status'] ?? '') === 'failed') {
+            $this->recordUsage(
+                (string) ($job['tool'] ?? ''),
+                'failed',
+                'crawl_error',
+                (string) ($job['url'] ?? ''),
+                null,
+                $token . ':failed',
+            );
         }
         return JsonResponse::success($job);
     }
@@ -157,47 +189,69 @@ final class BusinessToolsController
         header('Content-Type: application/octet-stream');
         header('Content-Disposition: attachment; filename="' . $report['filename'] . '"');
         header('Content-Length: ' . filesize($report['path']));
+        $preview = $this->findPreviewByReportToken($token);
+        if ($preview !== null) {
+            $this->recordUsage(
+                (string) $preview['tool'],
+                'downloaded',
+                'success',
+                (string) $preview['url'],
+                (int) ($preview['pages_crawled'] ?? 0),
+                $token . ':downloaded',
+            );
+        }
         readfile($report['path']);
+    }
+
+    private function recordUsage(
+        string $tool,
+        string $event,
+        string $status,
+        string $url,
+        ?int $pageCount,
+        ?string $dedupeKey = null,
+    ): void {
+        if (!in_array($tool, array('http-errors', 'xml-sitemap'), true)) {
+            return;
+        }
+        $dedupeSessionKey = null;
+        if ($dedupeKey !== null) {
+            $dedupeSessionKey = 'business_tool_usage:' . hash('sha256', $dedupeKey);
+            if (($_SESSION[$dedupeSessionKey] ?? false) === true) {
+                return;
+            }
+        }
+
+        $host = parse_url($url, PHP_URL_HOST);
+        $targetHost = is_string($host) && $host !== ''
+            ? strtolower(preg_replace('/^\*\./', '', $host) ?? $host)
+            : null;
+        $sessionHash = hash('sha256', (string) session_id());
+        $recorded = $this->usage->record(
+            $tool,
+            $event,
+            $status,
+            $targetHost,
+            $pageCount,
+            (string) (Request::fromGlobals()->clientIp()),
+            $sessionHash,
+        );
+        if ($recorded && $dedupeSessionKey !== null) {
+            $_SESSION[$dedupeSessionKey] = true;
+        }
+    }
+
+    private function findPreviewByReportToken(string $token): ?array
+    {
+        $preview = $_SESSION['business_tool_previews'][$token] ?? null;
+        return is_array($preview) ? $preview : null;
     }
 
     private function renderPage(string $view, ?string $tool = null): void
     {
-        $seo = array(
-            'title' => 'Free Business Tools',
-            'description' => 'Use Skale free interactive tools to inspect websites, generate XML sitemaps and estimate automation value.',
-            'canonical' => '/business-tools',
-            'image' => '/images/social-banner-logo.png',
-            'robots' => 'index,follow',
-        );
-        if ($tool === 'http-errors') {
-            $seo = array(
-                'title' => 'Free HTTP Error and Broken Link Checker',
-                'description' => 'Scan a public website for broken links, missing resources and server errors, then download a CSV report.',
-                'canonical' => '/business-tools/http-error-checker',
-                'image' => '/images/social-banner-logo.png',
-                'robots' => 'index,follow',
-            );
-        } elseif ($tool === 'xml-sitemap') {
-            $seo = array(
-                'title' => 'Free XML Sitemap Generator',
-                'description' => 'Discover public website pages and generate a search-engine-ready XML sitemap with Skale free generator.',
-                'canonical' => '/business-tools/xml-sitemap-generator',
-                'image' => '/images/social-banner-logo.png',
-                'robots' => 'index,follow',
-            );
-        } elseif ($tool === 'automation-roi-calculator') {
-            $seo = array(
-                'title' => 'Free Business Automation ROI Calculator',
-                'description' => 'Estimate annual hours recovered, labor value, first-year ROI and payback for a repetitive business workflow.',
-                'canonical' => '/business-tools/automation-roi-calculator',
-                'image' => '/images/social-banner-logo.png',
-                'robots' => 'index,follow',
-            );
-        }
         $this->view->render($view, array(
             'tool' => $tool,
             'previewLimit' => $this->tools->fullLimit(),
-            'seo' => $seo,
         ));
     }
 }
