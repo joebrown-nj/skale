@@ -22,6 +22,7 @@ class SiteDataCache
     private bool $contactContentResolved = false;
     private ?array $contactContent = null;
     private ?array $hiddenLinks = null;
+    private array $breadcrumbs = array();
     private ?array $userLocation = null;
 
     public function __construct(
@@ -38,6 +39,7 @@ class SiteDataCache
         $this->contactContentResolved = false;
         $this->contactContent = null;
         $this->hiddenLinks = null;
+        $this->breadcrumbs = array();
         $this->userLocation = null;
     }
 
@@ -173,7 +175,6 @@ class SiteDataCache
 
     public function getHiddenLinks(): array
     {
-        $this->cache->delete('site_data.nav.hidden');
         if ($this->hiddenLinks !== null) {
             return $this->hiddenLinks;
         }
@@ -187,8 +188,33 @@ class SiteDataCache
         return $this->hiddenLinks;
     }
 
+    public function getBreadcrumbs(string $currentPath, ?string $currentTitle = null): array
+    {
+        $currentPath = trim($currentPath, '/');
+        $key = $currentPath . '|' . (string) $currentTitle;
+        if (isset($this->breadcrumbs[$key])) {
+            return $this->breadcrumbs[$key];
+        }
+
+        $cacheKey = 'site_data.breadcrumb.' . hash('sha256', $key);
+        $this->breadcrumbs[$key] = $this->cache->get($cacheKey, function (ItemInterface $item) use ($currentPath, $currentTitle): array {
+            $item->expiresAfter(self::DEFAULT_TTL);
+
+            return $this->navModel->getBreadcrumbs(
+                $this->getHiddenLinks(),
+                $currentPath,
+                $currentTitle,
+            );
+        });
+
+        return $this->breadcrumbs[$key];
+    }
+
     public function getSubnavigation(string $section, string $currentPath): array
     {
+        $section = trim($section, '/');
+        $currentPath = trim($currentPath, '/');
+
         if ($section === '') {
             return array();
         }

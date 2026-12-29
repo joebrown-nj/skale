@@ -21,11 +21,11 @@ class MenuEntity
     #[ORM\Column(type: 'string', length: 60)]
     public string $url;
 
-    #[ORM\Column(type: 'string', length: 60)]
-    public string $class;
+    #[ORM\Column(type: 'string', length: 60, nullable: true)]
+    public ?string $class = null;
 
-    #[ORM\Column(type: 'string', length: 25)]
-    public string $icon;
+    #[ORM\Column(type: 'string', length: 25, nullable: true)]
+    public ?string $icon = null;
 
     #[ORM\Column(type: 'integer')]
     public int $pageContentId;
@@ -75,24 +75,24 @@ class MenuEntity
         return $this;
     }
 
-    public function getClass(): string
+    public function getClass(): ?string
     {
         return $this->class;
     }
 
-    public function setClass(string $class): self
+    public function setClass(?string $class): self
     {
         $this->class = $class;
 
         return $this;
     }
 
-    public function getIcon(): string
+    public function getIcon(): ?string
     {
         return $this->icon;
     }
 
-    public function setIcon(string $icon): self
+    public function setIcon(?string $icon): self
     {
         $this->icon = $icon;
 

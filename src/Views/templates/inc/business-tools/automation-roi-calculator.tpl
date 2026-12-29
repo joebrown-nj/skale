@@ -4,7 +4,6 @@
 
 
 <main>
-    {include file="inc/layout/tool-breadcrumb.tpl" breadcrumbTitle="Automation ROI Calculator"}
     <section class="hero py-5">
         <div class="container py-lg-4">
             <div class="row align-items-center g-4">
@@ -128,7 +127,10 @@
                         <h2 class="h3 fw-bold">What could your business actually automate?</h2>
                         <p class="mb-0 text-muted">Skale can help you identify the right workflows, connect your existing software and determine whether automation is worth the investment. Request a free automation opportunity assessment.</p>
                     </div>
-                    <div class="col-lg-4"><a id="roiAssessmentLink" class="btn btn-primary btn-lg w-100" href="/contact">Request My Free Assessment <i class="bi bi-arrow-right"></i></a><a class="d-block text-center mt-2" href="/task-management">Explore workflow optimization</a></div>
+                    <div class="col-lg-4">
+                        <a aria-label="Request My Free Assessment" id="roiAssessmentLink" class="mbtn btn btn-primary btn-lg w-100" href="/contact">Request My Free Assessment <i class="bi bi-arrow-right"></i></a>
+                        <a aria-label="Explore workflow optimization" class="mbtn d-block text-center mt-2" href="/task-management">Explore workflow optimization</a>
+                    </div>
                 </div>
             </div>
         </div>

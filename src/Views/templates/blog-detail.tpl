@@ -2,16 +2,6 @@
 
 <link rel="stylesheet" href="{$smarty.ENV.WEB_ROOT}css/blog.min.css" data-ajax-managed-stylesheet="true">
 
-<nav aria-label="Breadcrumb" class="bg-white border-bottom">
-    <div class="container py-2">
-        <ol class="breadcrumb mb-0 small" itemscope itemtype="https://schema.org/BreadcrumbList">
-            <li class="breadcrumb-item" itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem"><a itemprop="item" href="{$smarty.ENV.SITE_URL}"><span itemprop="name">Home</span></a><meta itemprop="position" content="1"></li>
-            <li class="breadcrumb-item" itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem"><a itemprop="item" href="{$smarty.ENV.SITE_URL}/blog"><span itemprop="name">Blog</span></a><meta itemprop="position" content="2"></li>
-            <li class="breadcrumb-item active" aria-current="page" itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem"><span itemprop="name">{$data.blogDetail->title|escape:'html'}</span><meta itemprop="position" content="3"></li>
-        </ol>
-    </div>
-</nav>
-
 <section class="bg-dark text-white py-5" style="{$data.blogDetail->heroStyle}">
     <div class="container">
         <div class="row align-items-center g-5">
@@ -40,7 +30,7 @@
                     <p class="mb-0 text-secondary">Use Skale free automation ROI calculator to estimate recovered hours, labor value and payback.</p>
                 </div>
                 <div class="col-lg-4 text-lg-end">
-                    <a class="btn btn-primary" href="/business-tools/automation-roi-calculator">Calculate Automation ROI</a>
+                    <a aria-label="Blog detail Calculate Automation ROI" class="mbtn btn btn-primary" href="/business-tools/automation-roi-calculator">Calculate Automation ROI</a>
                 </div>
             </div>
         </div>

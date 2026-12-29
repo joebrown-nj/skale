@@ -281,14 +281,14 @@
         <div class="container">
             <div class="text-center mx-auto mb-5 landing-content-width-sm">
                 <span class="eyebrow mb-3">Platform guidance</span>
-                <h2 class="display-5 fw-bold text-light">The Right Platform Is the One Your Team Will Actually Use</h2>
-                <p class="lead text-muted-skale">The goal is not expensive software. It is the simplest system that supports your work now and as you grow.</p>
+                <h2 class="display-5 fw-bold text-dark">The Right Platform Is the One Your Team Will Actually Use</h2>
+                <p class="lead text-dark">The goal is not expensive software. It is the simplest system that supports your work now and as you grow.</p>
             </div>
 
             <div class="row g-4">
                 <div class="col-lg-6" data-aos="fade-up">
                     <article class="platform-card">
-                        <h3 class="h3 fw-bold">A Free Platform May Be Enough When:</h3>
+                        <h3 class="h3 fw-bold text-light">A Free Platform May Be Enough When:</h3>
                         <ul class="check-list mt-4">
                             <li><i class="fa-solid fa-circle-check"></i><span>You have a small team</span></li>
                             <li><i class="fa-solid fa-circle-check"></i><span>Your workflows are straightforward</span></li>
@@ -300,7 +300,7 @@
 
                 <div class="col-lg-6" data-aos="fade-up">
                     <article class="platform-card">
-                        <h3 class="h3 fw-bold">A Paid Platform May Be Better When:</h3>
+                        <h3 class="h3 fw-bold text-light">A Paid Platform May Be Better When:</h3>
                         <ul class="check-list mt-4">
                             <li><i class="fa-solid fa-circle-check"></i><span>Multiple teams or clients share the system</span></li>
                             <li><i class="fa-solid fa-circle-check"></i><span>You need permissions or approval workflows</span></li>

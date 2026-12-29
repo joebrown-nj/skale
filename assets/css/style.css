@@ -47,6 +47,7 @@
     --skale-orange: #fe8519;
     --skale-navy-soft: #102033;
     --bs-highlight-bg: #fff000;
+    --line: #dce5ed;
 }
 
 html {
@@ -1351,6 +1352,41 @@ h5
 .nav-link:focus,
 .navbar-nav .nav-link.active {
 	color: var(--skale-blue);
+}
+
+.tool-nav .nav-link {
+    color: #40566d;
+    border-radius: .5rem;
+    white-space: nowrap
+}
+
+.tool-nav .active {
+    background: #e7eff9;
+    color: #164f87;
+    font-weight: 600
+}
+
+.tool-nav {
+    overflow-x: auto;
+    flex-wrap: nowrap;
+    background: #f4f7fa;
+    border-bottom: 1px solid var(--line)
+}
+
+.tool-nav .nav-link {
+    color: #40556b;
+    white-space: nowrap
+}
+
+.tool-nav .active {
+    background: #dce9f6;
+    color: #164b7d !important;
+    font-weight: 600
+}
+
+.third-nav .nav-link {
+	font-weight: 500;
+	font-size: .90rem;
 }
 
 .btn {

@@ -3,20 +3,8 @@
 <link rel="stylesheet" href="{$smarty.ENV.WEB_ROOT}css/business-tools.min.css" data-ajax-managed-stylesheet="true">
 
 <main>
-    {include file="inc/layout/tool-breadcrumb.tpl" breadcrumbTitle="HTTP Error Checker"}
     <section class="hero section-pad">
         <div class="container">
-            {* <nav aria-label="Breadcrumb">
-            <ol class="breadcrumb small">
-            <li class="breadcrumb-item">
-            <a aria-label="View Business Tools" class="text-white" href="/business-tools/">Business Tools</a>
-            </li>
-            <li class="breadcrumb-item text-white active" aria-current="page">
-            HTTP Error Checker
-            </li>
-            </ol>
-            </nav> *}
-
             <div class="row align-items-center g-5">
                 <div class="col-lg-6" data-aos="fade-up">
                     <div class="eyebrow text-info mb-3">Free website tools</div>

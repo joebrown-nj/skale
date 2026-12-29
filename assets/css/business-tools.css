@@ -35,23 +35,6 @@ h3 {
     padding: 4.5rem 0
 }
 
-.tool-nav .nav-link {
-    color: #40566d;
-    border-radius: .5rem;
-    white-space: nowrap
-}
-
-.tool-nav .active {
-    background: #e7eff9;
-    color: #164f87;
-    font-weight: 600
-}
-
-.tool-nav {
-    overflow-x: auto;
-    flex-wrap: nowrap
-}
-
 .btn-primary {
     --bs-btn-bg: #1765b0;
     --bs-btn-border-color: #1765b0;
@@ -155,7 +138,7 @@ h3 {
     --navy: #14283d;
     --blue: #245f99;
     --muted: #536579;
-    --line: #dce5ed
+    /* --line: #dce5ed */
 }
 
 body {
@@ -181,22 +164,6 @@ body {
 
 .section-pad {
     padding: 4.5rem 0
-}
-
-.tool-nav {
-    background: #f4f7fa;
-    border-bottom: 1px solid var(--line)
-}
-
-.tool-nav .nav-link {
-    color: #40556b;
-    white-space: nowrap
-}
-
-.tool-nav .active {
-    background: #dce9f6;
-    color: #164b7d !important;
-    font-weight: 600
 }
 
 .panel {

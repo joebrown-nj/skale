@@ -5,15 +5,6 @@
 <!-- ================== HERO ================== -->
 <header class="category-hero">
     <div class="container">
-        {* <div class="category-breadcrumb" data-aos="fade-up">
-        <a href="/">Home</a>
-        <span class="mx-2">/</span>
-
-        <a href="/solutions/">Solutions</a>
-        <span class="mx-2">/</span>
-
-        <span>Websites & Conversion</span>
-        </div> *}
 
         <div class="row">
             <div class="col-xl-10">

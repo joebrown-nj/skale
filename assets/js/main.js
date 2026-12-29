@@ -61,15 +61,19 @@ function removeAllAlerts() {
     $('.alert').remove();
 }
 
+function isHiddenHeaderRoute(pathname) {
+    const normalizedSlug = normalizeTrackingPath(pathname);
+    return normalizedSlug === '/'
+        || ['/landing', '/website-development', '/marketing', '/automation', '/task-management'].includes(normalizedSlug);
+}
+
 function updateHeaderBackground(slug) {
-    const pageType = document.body?.dataset.pageType;
-    const startsHidden = pageType === 'home' || pageType === 'landing';
     const normalizedSlug = normalizeTrackingPath(slug);
 
     $('header.menu-bar').toggleClass(
         MENU_BAR_BG_CLASS,
         MENU_BAR_BG_ROUTES.includes(normalizedSlug)
-            || Boolean(normalizedSlug !== '/' && !startsHidden),
+            || !isHiddenHeaderRoute(normalizedSlug),
     );
 }
 
@@ -427,6 +431,10 @@ function inferMetaPageType(pathname = window.location.pathname || '/') {
 
     if (normalizedPath === '/thank-you') {
         return 'thank-you';
+    }
+
+    if (normalizedPath === '/business-tools' || normalizedPath.startsWith('/business-tools/')) {
+        return 'business-tools';
     }
 
     if (normalizedPath === '/about') {
@@ -1141,6 +1149,11 @@ $(document).on('focusin', '.ajaxForm input, .ajaxForm select, .ajaxForm textarea
 });
 
 $(document).on('scroll', function handleScroll() {
+    if (!isHiddenHeaderRoute(window.location.pathname)) {
+        $('header.menu-bar').toggleClass(MENU_BAR_BG_CLASS, true);
+        return;
+    }
+
     const $callout = $('#problems'); //.trust-bar
     const isLandingPage = document.body?.dataset.pageType === 'landing';
     const $landingHero = $('.page-content .hero').first();

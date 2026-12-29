@@ -4,7 +4,6 @@
 
 
 <main>
-    {include file="inc/layout/tool-breadcrumb.tpl" breadcrumbTitle="XML Sitemap Generator"}
     <section class="hero section-pad">
         <div class="container">
             <div class="row align-items-center g-5">

@@ -99,3 +99,4 @@
         <div class="page-content">
         {/if}
         {include file="inc/layout/subnavigation.tpl"}
+        {include file="inc/layout/breadcrumb.tpl"}

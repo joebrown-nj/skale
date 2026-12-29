@@ -6,6 +6,7 @@ namespace App\Core;
 
 use App\Content\TemplateContentProvider;
 use App\Core\Contracts\ViewInterface;
+use App\Controllers\BreadcrumbController;
 use Smarty\Smarty;
 
 class View implements ViewInterface
@@ -24,6 +25,7 @@ class View implements ViewInterface
         SiteDataCache $siteDataCache,
         PageContextProvider $pageContextProvider,
         private readonly TemplateContentProvider $templateContent,
+        private readonly BreadcrumbController $breadcrumbController,
     ) {
         $this->smarty = $smarty;
         $this->smarty->caching = Smarty::CACHING_OFF;
@@ -90,6 +92,11 @@ class View implements ViewInterface
         $this->smarty->assign('subnavigation', $this->siteDataCache->getSubnavigation($this->p1, $this->uri));
         $this->smarty->assign('page', $page);
         $this->smarty->assign('data', $data);
+        $this->smarty->assign('breadcrumbs', $this->breadcrumbController->resolve(
+            $this->uri ?? '',
+            $data,
+            $view,
+        ));
         $this->smarty->assign('content', $this->templateContent->get($view, $this->p2));
         $this->smarty->assign('viewName', $view);
         $this->smarty->assign('isLandingRoute', $view === 'landing');

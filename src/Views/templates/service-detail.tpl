@@ -1,92 +1,11 @@
-{* {include file="inc/layout/header.tpl"}
-
-{if $data.serviceContent|empty}
-{$data.serviceDetail->content}
-{else}
-<main class="service-detail-page {$p2}">
-{if $data.serviceContent.sections.hero && $data.serviceContent.sections.hero.enabled}
-{include file="inc/service/hero.tpl" data=$data.serviceContent.sections.hero}
-{/if}
-
-{if $data.serviceContent.sections.trustStrip && $data.serviceContent.sections.trustStrip.enabled}
-{include file="inc/service/trust-strip.tpl" data=$data.serviceContent.sections.trustStrip}
-{/if}
-
-{if $data.serviceContent.sections.problems && $data.serviceContent.sections.problems.enabled}
-{include file="inc/service/problems.tpl" data=$data.serviceContent.sections.problems}
-{/if}
-
-{if $data.serviceContent.sections.outcomes && $data.serviceContent.sections.outcomes.enabled}
-{include file="inc/service/outcomes.tpl" data=$data.serviceContent.sections.outcomes}
-{/if}
-
-{if $data.serviceContent.sections.serviceComponents && $data.serviceContent.sections.serviceComponents.enabled}
-{include file="inc/service/service-components.tpl" data=$data.serviceContent.sections.serviceComponents}
-{/if}
-
-{if $data.serviceContent.sections.caseStudy && $data.serviceContent.sections.caseStudy.enabled}
-{include file="inc/service/case-study.tpl" data=$data.serviceContent.sections.caseStudy}
-{/if}
-
-{if $data.serviceContent.sections.process && $data.serviceContent.sections.process.enabled}
-{include file="inc/service/process.tpl" data=$data.serviceContent.sections.process}
-{/if}
-
-{if $data.serviceContent.sections.founder && $data.serviceContent.sections.founder.enabled}
-{include file="inc/service/founder.tpl" data=$data.serviceContent.sections.founder}
-{/if}
-
-{if $data.serviceContent.sections.qualification && $data.serviceContent.sections.qualification.enabled}
-{include file="inc/service/qualification.tpl" data=$data.serviceContent.sections.qualification}
-{/if}
-
-{if $data.serviceContent.sections.faq && $data.serviceContent.sections.faq.enabled}
-{include file="inc/service/faq.tpl" data=$data.serviceContent.sections.faq}
-{/if}
-
-{if $data.serviceContent.sections.finalCta && $data.serviceContent.sections.finalCta.enabled}
-{include file="inc/service/final-cta.tpl" data=$data.serviceContent.sections.finalCta}
-{/if}
-</main>
-{/if}
-
-{include file="inc/layout/footer.tpl"} *}
-
-
-{* <title>Website Development Services for Growing Businesses | Skale</title> *}
-{* <meta name="description" content="Skale builds professional, conversion-focused websites for growing businesses. Improve messaging, user experience, performance, integrations, and lead generation."> *}
-
 {include file="inc/layout/header.tpl"}
 
 <link rel="stylesheet" href="{$smarty.ENV.WEB_ROOT}css/service-detail.min.css" data-ajax-managed-stylesheet="true" />
-
-<nav aria-label="Breadcrumb" class="bg-white border-bottom">
-    <div class="container py-2">
-        <ol class="breadcrumb mb-0 small" itemscope itemtype="https://schema.org/BreadcrumbList">
-            <li class="breadcrumb-item" itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem"><a itemprop="item" href="{$smarty.ENV.SITE_URL}"><span itemprop="name">Home</span></a><meta itemprop="position" content="1"></li>
-            <li class="breadcrumb-item" itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem"><a itemprop="item" href="{$smarty.ENV.SITE_URL}/{$smarty.ENV.URL_SERVICES_SOLUTIONS}"><span itemprop="name">Solutions</span></a><meta itemprop="position" content="2"></li>
-            {if $content}
-                <li class="breadcrumb-item active" aria-current="page" itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem"><span itemprop="name">{$content.hero.title|escape:'html'}</span><meta itemprop="position" content="3"></li>
-            {/if}
-        </ol>
-    </div>
-</nav>
 
 {if $content}
     <!-- ============================ SPECIFIC PROBLEM ============================ -->
     <header class="hero hero-gradient-02">
         <div class="container">
-            {* <div class="breadcrumb-custom" data-aos="fade-up">
-            <a href="/">Home</a>
-            <span class="mx-2">/</span>
-
-            <a href="/solutions/websites-conversion"> Websites & Conversion </a>
-
-            <span class="mx-2">/</span>
-
-            <span> Website Development </span>
-            </div> *}
-
             <div class="row">
                 <div class="col-xl-10">
                     <div class="hero-eyebrow" data-aos="fade-up">{$content.hero.eyebrow}</div>
@@ -444,11 +363,8 @@
             </section>
         {/if}
     </main>
-
     {elseif $data.serviceDetail && $data.serviceDetail->content != ''}
-
     {$data.serviceDetail->content}
-
 {/if}
 
 {include file="inc/layout/footer.tpl"}
