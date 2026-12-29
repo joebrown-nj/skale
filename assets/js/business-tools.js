@@ -1053,10 +1053,18 @@ const initializeRoiCalculator = () => {
         setTimeout(calculate, 0);
     });
     $('#print').on('click', () => {
+        calculate();
         skaleTrackGa4('tool_download', {
             tool_name: 'automation_roi_calculator',
             download_type: 'pdf',
         });
+        const printDate = document.getElementById('printReportDate');
+        if (printDate) {
+            printDate.textContent = `Generated ${new Intl.DateTimeFormat('en-US', {
+                dateStyle: 'long',
+                timeStyle: 'short'
+            }).format(new Date())}`;
+        }
         window.print();
     });
     $('#roiAssessmentLink').on('click', () => {

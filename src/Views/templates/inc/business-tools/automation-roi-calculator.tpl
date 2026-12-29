@@ -74,7 +74,14 @@
                     </form>
                 </div>
                 <div class="col-lg-6">
-                    <section class="panel result-panel" data-aos="fade-up" aria-labelledby="resultsTitle">
+                    <section id="roiPrintReport" class="panel result-panel" data-aos="fade-up" aria-labelledby="resultsTitle">
+                        <div class="print-report-header" aria-hidden="true">
+                            <div class="print-brand">skale<span>.</span></div>
+                            <div class="print-report-meta">
+                                <strong>Automation ROI Calculator</strong>
+                                <span id="printReportDate"></span>
+                            </div>
+                        </div>
                         <p class="eyebrow text-primary mb-2">Your estimated opportunity</p>
                         <h3 id="resultsTitle" class="h4 fw-bold">Automation results</h3>
                         <div id="invalid" class="alert alert-warning d-none" role="alert">Enter valid values within the indicated ranges to calculate results.</div>

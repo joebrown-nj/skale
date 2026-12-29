@@ -291,6 +291,12 @@ body {
 
 @media print {
 
+    [data-aos] {
+        opacity: 1 !important;
+        transform: none !important;
+        transition: none !important
+    }
+
     header,
     footer,
     .tool-nav,
@@ -304,7 +310,9 @@ body {
     #filter,
     label[for="filter"],
     #searchResults,
-    label[for="searchResults"] {
+    label[for="searchResults"],
+    .sticky-mobile-cta,
+    .breadcrumb {
         display: none !important
     }
 
@@ -327,13 +335,39 @@ body {
         font-size: 11pt
     }
 
-    main > section:not(#results) {
+    main > section:not(#results):not(#calculator) {
         display: none !important
     }
 
     #results {
         display: block !important;
         background: #fff !important
+    }
+
+    #calculator {
+        display: block !important;
+        background: #fff !important
+    }
+
+    #calculator > .container > .mb-4,
+    #calculator > .container > .row.g-4 > .col-lg-6:first-child,
+    #calculator > .container > .panel.mt-4 {
+        display: none !important
+    }
+
+    #calculator > .container > .row.g-4 {
+        display: block
+    }
+
+    #calculator > .container > .row.g-4 > .col-lg-6:last-child {
+        width: 100%;
+        max-width: none
+    }
+
+    #roiPrintReport {
+        border: 0;
+        box-shadow: none !important;
+        padding: 0
     }
 
     #results .container {

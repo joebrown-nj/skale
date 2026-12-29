@@ -1,7 +1,7 @@
 {if isset($hideBreadcrumb) && $hideBreadcrumb === true}
     {elseif isset($viewName) && ($viewName == 'landing' || $viewName == 'thank-you')}
     {elseif !empty($breadcrumbs)}
-    <nav aria-label="Breadcrumb" class="bg-white border-bottom">
+    <nav aria-label="Breadcrumb" class="mb-0 bg-white border-bottom">
         <div class="container py-2">
             <ol class="breadcrumb mb-0 small" itemscope itemtype="https://schema.org/BreadcrumbList">
                 {foreach $breadcrumbs as $breadcrumb}
