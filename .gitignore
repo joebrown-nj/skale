@@ -17,3 +17,4 @@ docs/
 email-queue-cron.log
 error_log
 email-queue-worker.log
+logs/
