@@ -1,3 +1,38 @@
+function normalizePath(path) {
+    return path.replace(/\/{2,}/g, '/');
+}
+
+function normalizePageLinks(root) {
+    root.querySelectorAll('a[href]').forEach((link) => {
+        const href = link.getAttribute('href').trim();
+        if (!href.includes('//') || /^(?!https?:)[a-z][\w+.-]*:/i.test(href)) {
+            return;
+        }
+
+        // Treat bare route names like //blog as local, preserving //cdn.example.com.
+        const localRoute = /^\/\/[\w-]+(?:[/?#]|$)/.test(href);
+        const candidate = localRoute ? href.slice(1) : href;
+        let url;
+        try {
+            url = new URL(candidate, document.baseURI);
+        } catch {
+            return;
+        }
+        if (url.origin !== window.location.origin) {
+            return;
+        }
+        const path = normalizePath(url.pathname);
+        if (localRoute || path !== url.pathname) {
+            link.setAttribute('href', path + url.search + url.hash);
+        }
+    });
+}
+
+if (window.location.pathname.includes('//')) {
+    const { pathname, search, hash } = window.location;
+    history.replaceState(history.state, '', normalizePath(pathname) + search + hash);
+}
+
 const offcanvasElement = document.getElementById('oCNav');
 const bsOffcanvas = offcanvasElement ? new bootstrap.Offcanvas(offcanvasElement) : null;
 
@@ -264,6 +299,7 @@ function renderAjaxPageContent(slug, data, queryString = '', addToHistory = true
 
     setActiveNavItem(slug);
     $('.page-content').html(pageMarkup.html);
+    $('.page-content').each((_, root) => normalizePageLinks(root));
     syncManagedStylesheets(pageMarkup.stylesheets);
     initializeHomePageForm();
     initializeStatsCounter();
@@ -774,7 +810,7 @@ function parseLinkUrl(href) {
 
     const url = new URL(href, window.location.origin);
     return {
-        slug: url.pathname || '/',
+        slug: normalizePath(url.pathname) || '/',
         queryString: url.searchParams.toString(),
     };
 }
@@ -875,6 +911,7 @@ function ajaxGetPageMetaData(slug, onComplete = null) {
 }
 
 $(document).ready(function() {
+    normalizePageLinks(document);
     initializeManagedStylesheets();
     initializeHomePageForm();
     initializeStatsCounter();

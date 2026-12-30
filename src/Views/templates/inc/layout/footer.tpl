@@ -30,7 +30,7 @@
                     <ul class="list-unstyled mb-0">
                         {foreach from=$serviceList key=key item=service}
                             <li class="mb-2">
-                                <a class="mbtn {if isset($serviceMenu) && $serviceMenu->url == $service->url}active{/if}" aria-label="footer solutions {$service->title}" href="{$smarty.ENV.SITE_URL}{$service->url}">{$service->title}</a>
+                                <a class="mbtn {if isset($serviceMenu) && $serviceMenu->url == $service->url}active{/if}" aria-label="footer solutions {$service->title}" href="{$smarty.ENV.SITE_URL}{$service->url|regex_replace:'~^/+~':''}">{$service->title}</a>
                             </li>
                         {/foreach}
                     </ul>
@@ -80,7 +80,7 @@
                 <span>&copy; {$smarty.now|date_format:"Y"} <a class="text-reset fw-bold mbtn" aria-label="footer copyright" href="{$smarty.ENV.SITE_URL}">{$smarty.ENV.SITE_NAME}</a>. All rights reserved.</span>
                 <span>
                     {foreach from=$footerNav item=item key=key name=name}
-                        <a aria-label="footer nav {$item.title}" href="{$smarty.ENV.SITE_URL}{$item.url}" class="mbtn {if $p1 == $item.url}active{/if}">
+                        <a aria-label="footer nav {$item.title}" href="{$smarty.ENV.SITE_URL}{$item.url|regex_replace:'~^/+~':''}" class="mbtn {if $p1 == $item.url}active{/if}">
                             {$item.title}
                         </a>
                         {if !$smarty.foreach.name.last}

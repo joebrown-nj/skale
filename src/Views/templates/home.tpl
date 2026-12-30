@@ -77,7 +77,7 @@
                             <div class="problem-number">{$problem.heading}</div>
                             <h3>{$problem.title}</h3>
                             <p>{$problem.text}</p>
-                            <a href="/{$problem.link}" class="mbtn problem-link stretched-link" aria-label="Learn more about {$problem.title}">
+                            <a href="/{$problem.link|regex_replace:'~^/+~':''}" class="mbtn problem-link stretched-link" aria-label="Learn more about {$problem.title}">
                                 {$problem.link_text}
                             </a>
                         </article>
